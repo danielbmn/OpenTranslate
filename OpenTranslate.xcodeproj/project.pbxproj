@@ -1,0 +1,439 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 63;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		21D1C16275D18A2D6E73A460 /* RecordingMicButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */; };
+		B8E4A1C92F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */; };
+		26ECAF48D8506DEC5718F184 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 652B68F0FCC26FD65E039D21 /* Assets.xcassets */; };
+		2B7752B88B6B0C302A5416B5 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7C00AB62E83283CD2F2BBD06 /* WhisperKit */; };
+		316382FB8103DFC7B8265BD3 /* ModelSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44AF520DED225E36056B6BC /* ModelSetupView.swift */; };
+		47AFC2C94214DB7DE694217A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4719EE428A4A416E3997638 /* ContentView.swift */; };
+		4D6D91DD10264CED2ADC5555 /* WhisperModelLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */; };
+		7A05795DF15E2474455B4FEA /* WhisperTranscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */; };
+		91C740DCE4A61373B85EEE4E /* OpenTranslateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */; };
+		996DF3EBFF806A659B559094 /* TranslationLanguageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */; };
+		BF1E2DBFCF36B6ED8A309F29 /* TargetLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */; };
+		C3D15C18F0C2C5325D205DE1 /* ModelCacheCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */; };
+		DF1149C45C80DCA75517F500 /* TranscriptionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */; };
+		E22C04303CAD1D5DFA44D92C /* LanguageDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCacheCleaner.swift; sourceTree = "<group>"; };
+		35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenTranslateApp.swift; sourceTree = "<group>"; };
+		3EDA8EB9072E8AFAEC044FC4 /* OpenTranslate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTranslate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetLanguage.swift; sourceTree = "<group>"; };
+		5ED2BBE16201F4B9109FB920 /* OpenTranslate.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTranslate.entitlements; sourceTree = "<group>"; };
+		652B68F0FCC26FD65E039D21 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionViewModel.swift; sourceTree = "<group>"; };
+		ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingMicButton.swift; sourceTree = "<group>"; };
+		B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageDownloadProgressRing.swift; sourceTree = "<group>"; };
+		AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageDetector.swift; sourceTree = "<group>"; };
+		C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperTranscriptionService.swift; sourceTree = "<group>"; };
+		D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperModelLoader.swift; sourceTree = "<group>"; };
+		E44AF520DED225E36056B6BC /* ModelSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSetupView.swift; sourceTree = "<group>"; };
+		E4719EE428A4A416E3997638 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLanguageService.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F53FDDB911F3B392A253689B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B7752B88B6B0C302A5416B5 /* WhisperKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		035E10B9B6DF271A50C3B7FD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E4719EE428A4A416E3997638 /* ContentView.swift */,
+				E44AF520DED225E36056B6BC /* ModelSetupView.swift */,
+				ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */,
+				B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		1C41267D20A527CCDCC455A6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3EDA8EB9072E8AFAEC044FC4 /* OpenTranslate.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2BED21F9A38A12F223915B77 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		9B0FB025615034F21BD90B13 = {
+			isa = PBXGroup;
+			children = (
+				E77D666B40375844652BAC97 /* OpenTranslate */,
+				1C41267D20A527CCDCC455A6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B7D0A87157A94EBBB41E217D /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */,
+				2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */,
+				FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */,
+				D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */,
+				C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		CCB3B1DD1FBCE2623186A362 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		E77D666B40375844652BAC97 /* OpenTranslate */ = {
+			isa = PBXGroup;
+			children = (
+				652B68F0FCC26FD65E039D21 /* Assets.xcassets */,
+				5ED2BBE16201F4B9109FB920 /* OpenTranslate.entitlements */,
+				35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */,
+				2BED21F9A38A12F223915B77 /* Models */,
+				B7D0A87157A94EBBB41E217D /* Services */,
+				CCB3B1DD1FBCE2623186A362 /* ViewModels */,
+				035E10B9B6DF271A50C3B7FD /* Views */,
+			);
+			path = OpenTranslate;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7E8161531D88DFEDA3D447C7 /* OpenTranslate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4FD335C315815A44F2F5F4C5 /* Build configuration list for PBXNativeTarget "OpenTranslate" */;
+			buildPhases = (
+				93F184164E3FED92DB712025 /* Sources */,
+				24B491A9D530B183150967D0 /* Resources */,
+				F53FDDB911F3B392A253689B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenTranslate;
+			packageProductDependencies = (
+				7C00AB62E83283CD2F2BBD06 /* WhisperKit */,
+			);
+			productName = OpenTranslate;
+			productReference = 3EDA8EB9072E8AFAEC044FC4 /* OpenTranslate.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6A73653D367ECFC5EFD5A794 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7E8161531D88DFEDA3D447C7 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 8817BAF8CEAC017A640C1815 /* Build configuration list for PBXProject "OpenTranslate" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9B0FB025615034F21BD90B13;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1620384346383F4EDE3C9870 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */,
+			);
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7E8161531D88DFEDA3D447C7 /* OpenTranslate */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		24B491A9D530B183150967D0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				26ECAF48D8506DEC5718F184 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		93F184164E3FED92DB712025 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				47AFC2C94214DB7DE694217A /* ContentView.swift in Sources */,
+				E22C04303CAD1D5DFA44D92C /* LanguageDetector.swift in Sources */,
+				C3D15C18F0C2C5325D205DE1 /* ModelCacheCleaner.swift in Sources */,
+				316382FB8103DFC7B8265BD3 /* ModelSetupView.swift in Sources */,
+				91C740DCE4A61373B85EEE4E /* OpenTranslateApp.swift in Sources */,
+				BF1E2DBFCF36B6ED8A309F29 /* TargetLanguage.swift in Sources */,
+				DF1149C45C80DCA75517F500 /* TranscriptionViewModel.swift in Sources */,
+				996DF3EBFF806A659B559094 /* TranslationLanguageService.swift in Sources */,
+				21D1C16275D18A2D6E73A460 /* RecordingMicButton.swift in Sources */,
+				B8E4A1C92F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift in Sources */,
+				4D6D91DD10264CED2ADC5555 /* WhisperModelLoader.swift in Sources */,
+				7A05795DF15E2474455B4FEA /* WhisperTranscriptionService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0D05C003772C511A8BE2AF8D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Release;
+		};
+		34EE635F66F735B89FBE7230 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = OpenTranslate/OpenTranslate.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = LT5XZ5278F;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenTranslate;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenTranslate transcribes your speech in real time using on-device AI. Microphone access is required.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.opentranslate.app;
+				PRODUCT_NAME = OpenTranslate;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3B4A70A862B326088C4A15AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = OpenTranslate/OpenTranslate.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = LT5XZ5278F;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenTranslate;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenTranslate transcribes your speech in real time using on-device AI. Microphone access is required.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.opentranslate.app;
+				PRODUCT_NAME = OpenTranslate;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		88293E51185528A401CFCD6F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4FD335C315815A44F2F5F4C5 /* Build configuration list for PBXNativeTarget "OpenTranslate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				34EE635F66F735B89FBE7230 /* Debug */,
+				3B4A70A862B326088C4A15AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8817BAF8CEAC017A640C1815 /* Build configuration list for PBXProject "OpenTranslate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				88293E51185528A401CFCD6F /* Debug */,
+				0D05C003772C511A8BE2AF8D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1620384346383F4EDE3C9870 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/argmax-oss-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7C00AB62E83283CD2F2BBD06 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1620384346383F4EDE3C9870 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
+			productName = WhisperKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 6A73653D367ECFC5EFD5A794 /* Project object */;
+}

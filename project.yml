@@ -1,0 +1,56 @@
+name: OpenTranslate
+options:
+  bundleIdPrefix: com.opentranslate
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: true
+
+packages:
+  argmax-oss-swift:
+    url: https://github.com/argmaxinc/argmax-oss-swift.git
+    from: 0.9.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  OpenTranslate:
+    type: application
+    platform: iOS
+    sources:
+      - path: OpenTranslate
+    dependencies:
+      - package: argmax-oss-swift
+        product: WhisperKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.opentranslate.app
+        PRODUCT_NAME: OpenTranslate
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: OpenTranslate
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "OpenTranslate transcribes your speech in real time using on-device AI. Microphone access is required."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_PREVIEWS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_STRICT_CONCURRENCY: complete
+    entitlements:
+      path: OpenTranslate/OpenTranslate.entitlements
+
+schemes:
+  OpenTranslate:
+    build:
+      targets:
+        OpenTranslate: all
+    run:
+      config: Debug
+    archive:
+      config: Release

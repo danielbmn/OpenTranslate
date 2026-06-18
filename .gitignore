@@ -1,0 +1,18 @@
+# Xcode
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+
+# macOS
+.DS_Store
+
+# XcodeGen binary (optional local tool)
+bin/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Core ML model cache (downloaded at runtime)
+*.mlmodelc
