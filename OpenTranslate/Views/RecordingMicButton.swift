@@ -110,7 +110,7 @@ struct RecordingMicButton: View {
         audioService: WhisperTranscriptionService(),
         isRecording: true,
         isEnabled: true,
-        buttonColor: .red,
+        buttonColor: .accentColor,
         action: {}
     )
 }

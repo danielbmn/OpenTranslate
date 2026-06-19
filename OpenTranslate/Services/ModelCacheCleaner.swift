@@ -7,6 +7,20 @@ enum ModelCacheCleaner {
         "coreml",
     ]
 
+    /// Total bytes in Core ML / Neural Engine compiler caches (grows during first compile).
+    static func compilationCacheByteCount() -> Int64 {
+        let fileManager = FileManager.default
+        guard let cachesRoot = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first else {
+            return 0
+        }
+
+        var total: Int64 = 0
+        for url in compilationCacheURLs(root: cachesRoot) {
+            total += directoryByteCount(at: url, fileManager: fileManager)
+        }
+        return total
+    }
+
     /// Returns true when Core ML / Neural Engine compiler caches appear populated.
     static func hasCompilationCache(minimumBytes: Int64 = 1_000_000) -> Bool {
         let fileManager = FileManager.default

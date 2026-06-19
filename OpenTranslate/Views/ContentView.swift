@@ -4,6 +4,8 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var viewModel = TranscriptionViewModel()
+    @State private var showSettings = false
+    @State private var textSizeStep = AppTextSizeStep.stored()
 
     var body: some View {
         NavigationStack {
@@ -22,8 +24,25 @@ struct ContentView: View {
                     }
                 }
             }
-            .navigationTitle("OpenTranslate")
+            .navigationTitle("Open Translate")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Settings")
+                }
+            }
+            .toolbarBackground(.visible, for: .navigationBar)
+            .sheet(isPresented: $showSettings) {
+                SettingsView(textSizeStep: $textSizeStep)
+            }
+            .onChange(of: textSizeStep) { _, step in
+                step.store()
+            }
             .overlay(alignment: .bottom) {
                 if let toast = viewModel.toastMessage {
                     Text(toast)
@@ -42,6 +61,7 @@ struct ContentView: View {
             }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
+                viewModel.onDisappear()
             }
             .translationTask(viewModel.translationConfiguration) { session in
                 await viewModel.runTranslationSession(session: session)
@@ -127,7 +147,8 @@ struct ContentView: View {
                 isEmpty: viewModel.fullTranscript.isEmpty,
                 emptyTitle: "Real-time transcription",
                 emptyMessage: "Tap the microphone to start. Speech stays on your iPhone — nothing is sent to the cloud.",
-                scrollID: "transcript"
+                scrollID: "transcript",
+                textSizeStep: textSizeStep
             ) {
                 SourceLanguagePicker(viewModel: viewModel)
             }
@@ -144,6 +165,9 @@ struct ContentView: View {
                 emptyTitle: viewModel.translationEmptyTitle,
                 emptyMessage: viewModel.translationEmptyMessage,
                 scrollID: "translation",
+                textSizeStep: textSizeStep,
+                playedEndIndex: viewModel.ttsPlayedEndIndex,
+                speakingRange: viewModel.ttsSpeakingRange,
                 overlayMessage: viewModel.translationPrepareError,
                 overlayActionTitle: viewModel.translationPrepareError == nil ? nil : "Try Again",
                 overlayAction: viewModel.translationPrepareError == nil ? nil : { viewModel.retryLanguageDownload() }
@@ -153,6 +177,7 @@ struct ContentView: View {
             .frame(maxHeight: .infinity)
             .background(Color(.secondarySystemBackground).opacity(0.35))
         }
+        .padding(.top, -6)
     }
 
     private var bottomPanel: some View {
@@ -165,15 +190,20 @@ struct ContentView: View {
     }
 
     private var controls: some View {
-        HStack(alignment: .center, spacing: 28) {
-            Button {
-                viewModel.clear()
-            } label: {
-                Image(systemName: "trash")
-                    .font(.body)
-                    .frame(width: 40, height: 40)
+        HStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                Button {
+                    viewModel.clear()
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.body)
+                        .frame(width: 40, height: 40)
+                }
+                .disabled(viewModel.fullTranscript.isEmpty || viewModel.needsModelSetup || viewModel.isLoading)
             }
-            .disabled(viewModel.fullTranscript.isEmpty || viewModel.needsModelSetup || viewModel.isLoading)
+            .frame(maxWidth: .infinity)
+            .padding(.trailing, 32)
 
             RecordingMicButton(
                 audioService: viewModel.service,
@@ -184,27 +214,51 @@ struct ContentView: View {
             )
             .accessibilityLabel(viewModel.isRecording ? "Stop transcription" : "Start transcription")
 
-            Button {
-                let text = viewModel.fullTranslation.isEmpty ? viewModel.fullTranscript : viewModel.fullTranslation
-                UIPasteboard.general.string = text
-            } label: {
-                Image(systemName: "doc.on.doc")
-                    .font(.body)
-                    .frame(width: 40, height: 40)
-            }
-            .disabled(
-                (viewModel.fullTranscript.isEmpty && viewModel.fullTranslation.isEmpty)
+            HStack(spacing: 16) {
+                Button {
+                    let text = viewModel.fullTranslation.isEmpty ? viewModel.fullTranscript : viewModel.fullTranslation
+                    UIPasteboard.general.string = text
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                        .font(.body)
+                        .frame(width: 40, height: 40)
+                }
+                .disabled(
+                    (viewModel.fullTranscript.isEmpty && viewModel.fullTranslation.isEmpty)
+                        || viewModel.needsModelSetup
+                        || viewModel.isLoading
+                )
+                .padding(.leading, 32)
+
+                Spacer(minLength: 0)
+
+                Button {
+                    viewModel.toggleTranslationTTS()
+                } label: {
+                    Image(systemName: viewModel.isTranslationTTSEnabled ? "speaker.wave.2.fill" : "speaker.wave.2")
+                        .font(.body)
+                        .foregroundStyle(viewModel.isTranslationTTSEnabled ? Color.accentColor : Color.primary)
+                        .frame(width: 40, height: 40)
+                }
+                .disabled(
+                    (!viewModel.isTranslationTTSEnabled
+                        && viewModel.confirmedTranslation.isEmpty
+                        && !AudioRouteHelper.isHeadphonesConnected)
                     || viewModel.needsModelSetup
                     || viewModel.isLoading
-            )
+                )
+                .accessibilityLabel(
+                    viewModel.isTranslationTTSEnabled ? "Stop reading translations" : "Read translations aloud"
+                )
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.trailing, 8)
         }
-        .frame(maxWidth: .infinity)
         .padding(.horizontal, 20)
     }
 
     private var micButtonColor: Color {
-        if viewModel.isRecording { return .red }
-        if viewModel.canRecord { return .accentColor }
+        if viewModel.canRecord || viewModel.isRecording { return .accentColor }
         return Color(.systemGray3)
     }
 }
@@ -276,6 +330,9 @@ private struct TranscriptPanel<LanguageMenu: View>: View {
     let emptyTitle: String
     let emptyMessage: String
     let scrollID: String
+    var textSizeStep: AppTextSizeStep = .medium
+    var playedEndIndex: Int = 0
+    var speakingRange: NSRange? = nil
     var overlayMessage: String? = nil
     var overlayActionTitle: String? = nil
     var overlayAction: (() -> Void)? = nil
@@ -301,7 +358,7 @@ private struct TranscriptPanel<LanguageMenu: View>: View {
                     .layoutPriority(1)
             }
             .padding(.horizontal)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .background(.ultraThinMaterial)
 
             ZStack(alignment: .topLeading) {
@@ -311,19 +368,26 @@ private struct TranscriptPanel<LanguageMenu: View>: View {
                             if isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(emptyTitle)
-                                        .font(.headline)
+                                        .font(textSizeStep.emptyTitleFont)
                                     Text(emptyMessage)
-                                        .font(.subheadline)
+                                        .font(textSizeStep.emptyMessageFont)
                                         .foregroundStyle(.secondary)
                                 }
-                                .padding(.top, 12)
+                                .padding(.top, 8)
                             } else {
-                                TranscriptTextView(confirmed: confirmed, live: live)
+                                TranscriptTextView(
+                                    confirmed: confirmed,
+                                    live: live,
+                                    textSizeStep: textSizeStep,
+                                    playedEndIndex: playedEndIndex,
+                                    speakingRange: speakingRange
+                                )
                                     .id(scrollID)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
+                        .padding(.horizontal)
+                        .padding(.vertical, 8)
                     }
                     .onChange(of: fullText) { _, _ in
                         guard !isEmpty else { return }
@@ -356,10 +420,13 @@ private struct TranscriptPanel<LanguageMenu: View>: View {
 struct TranscriptTextView: View {
     let confirmed: String
     let live: String
+    var textSizeStep: AppTextSizeStep = .medium
+    var playedEndIndex: Int = 0
+    var speakingRange: NSRange? = nil
 
     var body: some View {
         Text(attributedTranscript)
-            .font(.body)
+            .font(textSizeStep.bodyFont)
             .textSelection(.enabled)
             .lineSpacing(4)
     }
@@ -367,9 +434,7 @@ struct TranscriptTextView: View {
     private var attributedTranscript: AttributedString {
         var result = AttributedString()
         if !confirmed.isEmpty {
-            var confirmedPart = AttributedString(confirmed)
-            confirmedPart.foregroundColor = .primary
-            result += confirmedPart
+            result += confirmedAttributedString
         }
         if !live.isEmpty {
             if !confirmed.isEmpty {
@@ -379,6 +444,46 @@ struct TranscriptTextView: View {
             livePart.foregroundColor = .secondary
             livePart.inlinePresentationIntent = .emphasized
             result += livePart
+        }
+        return result
+    }
+
+    private var confirmedAttributedString: AttributedString {
+        let nsConfirmed = confirmed as NSString
+        let length = nsConfirmed.length
+        guard length > 0 else { return AttributedString() }
+
+        let playedEnd = min(max(0, playedEndIndex), length)
+        let speakStart = speakingRange?.location ?? -1
+        let speakEnd = speakingRange.map { NSMaxRange($0) } ?? -1
+
+        var bounds = Set([0, playedEnd, length])
+        if let range = speakingRange,
+           range.location >= 0,
+           NSMaxRange(range) <= length {
+            bounds.insert(range.location)
+            bounds.insert(NSMaxRange(range))
+        }
+
+        var result = AttributedString()
+        let sortedBounds = bounds.sorted()
+        for index in sortedBounds.indices.dropLast() {
+            let start = sortedBounds[index]
+            let end = sortedBounds[index + 1]
+            guard end > start else { continue }
+
+            let range = NSRange(location: start, length: end - start)
+            var part = AttributedString(nsConfirmed.substring(with: range))
+            part.foregroundColor = .primary
+
+            let isPlayed = start < playedEnd
+            let isSpeaking = speakStart >= 0 && start >= speakStart && end <= speakEnd
+            if isSpeaking {
+                part.backgroundColor = Color.accentColor.opacity(0.45)
+            } else if isPlayed {
+                part.backgroundColor = Color.accentColor.opacity(0.22)
+            }
+            result += part
         }
         return result
     }

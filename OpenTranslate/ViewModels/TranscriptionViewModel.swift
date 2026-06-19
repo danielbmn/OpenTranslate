@@ -21,8 +21,13 @@ final class TranscriptionViewModel: ObservableObject {
     @Published private(set) var languageDownloadOnSource = false
     @Published private(set) var downloadProgressValue: Double = 0
     @Published private(set) var toastMessage: String?
+    @Published private(set) var isTranslationTTSEnabled = false
+    @Published private(set) var ttsPlayedEndIndex = 0
 
     private(set) var service: WhisperTranscriptionService
+    private let speechService = SpeechSynthesisService()
+    private var ttsNewTextOnlyMode = false
+    private var ttsQueuedEndIndex = 0
     private var cancellables = Set<AnyCancellable>()
     private var translationDebounceTask: Task<Void, Never>?
     private var downloadPollTask: Task<Void, Never>?
@@ -69,8 +74,33 @@ final class TranscriptionViewModel: ObservableObject {
             }
             .store(in: &cancellables)
 
+        speechService.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
+
+        speechService.onUtteranceFinished = { [weak self] endOffset in
+            guard let self else { return }
+            ttsPlayedEndIndex = max(ttsPlayedEndIndex, endOffset)
+        }
+
+        $confirmedTranslation
+            .dropFirst()
+            .sink { [weak self] translation in
+                guard let self else { return }
+                if translation.isEmpty {
+                    resetTTSPlayedMarker()
+                }
+                handleConfirmedTranslationForTTS()
+            }
+            .store(in: &cancellables)
+
         service.prepareOnLaunch()
     }
+
+    var ttsSpeakingRange: NSRange? { speechService.speakingRange }
 
     /// Spoken language used for translation pairing (auto-detected unless user overrides).
     var translationSourceLanguage: TargetLanguage {
@@ -234,6 +264,8 @@ final class TranscriptionViewModel: ObservableObject {
     }
 
     func selectTargetLanguage(_ language: TargetLanguage) {
+        disableTranslationTTS(resetPlayedIndex: true)
+
         if language != targetLanguage {
             targetLanguage = language
             language.store()
@@ -328,6 +360,20 @@ final class TranscriptionViewModel: ObservableObject {
 
     func start() async {
         guard !isRecording, canRecord else { return }
+
+        confirmedTranslation = ""
+        liveTranslation = ""
+        resetTTSPlayedMarker()
+
+        if isTranslationTTSEnabled, !ttsNewTextOnlyMode {
+            if AudioRouteHelper.isHeadphonesConnected {
+                speechService.stop()
+                ttsNewTextOnlyMode = true
+            } else {
+                disableTranslationTTS()
+            }
+        }
+
         isRecording = true
         let whisperLanguage = isSourceLanguageManual ? sourceLanguage.rawValue : nil
         await service.startTranscription(language: whisperLanguage)
@@ -349,6 +395,7 @@ final class TranscriptionViewModel: ObservableObject {
     }
 
     func clear() {
+        disableTranslationTTS(resetPlayedIndex: true)
         service.resetTranscript()
         confirmedTranslation = ""
         liveTranslation = ""
@@ -366,6 +413,79 @@ final class TranscriptionViewModel: ObservableObject {
         stopDownloadStatusPolling()
         stopDownloadProgressEstimation()
         stopTranslationHeartbeat()
+    }
+
+    func onDisappear() {
+        disableTranslationTTS()
+    }
+
+    func toggleTranslationTTS() {
+        if isTranslationTTSEnabled {
+            disableTranslationTTS()
+        } else {
+            Task { await enableTranslationTTS() }
+        }
+    }
+
+    private func enableTranslationTTS() async {
+        guard speechService.configure(languageCandidates: targetLanguage.speechSynthesisLanguageCandidates) else {
+            showToast("Voice not available for \(targetLanguage.displayName)")
+            return
+        }
+
+        if isRecording, !AudioRouteHelper.isHeadphonesConnected {
+            await stop()
+        }
+
+        isTranslationTTSEnabled = true
+
+        if isRecording, AudioRouteHelper.isHeadphonesConnected {
+            ttsNewTextOnlyMode = true
+        } else {
+            ttsNewTextOnlyMode = false
+            queueUnreadConfirmedSpeech()
+        }
+    }
+
+    private func resetTTSPlayedMarker() {
+        ttsPlayedEndIndex = 0
+        ttsQueuedEndIndex = 0
+    }
+
+    private func disableTranslationTTS(resetPlayedIndex: Bool = false) {
+        isTranslationTTSEnabled = false
+        ttsNewTextOnlyMode = false
+        speechService.stop()
+        if resetPlayedIndex {
+            resetTTSPlayedMarker()
+        } else {
+            ttsQueuedEndIndex = ttsPlayedEndIndex
+        }
+    }
+
+    private var confirmedTranslationUTF16Length: Int {
+        (confirmedTranslation as NSString).length
+    }
+
+    private func queueUnreadConfirmedSpeech() {
+        let totalLength = confirmedTranslationUTF16Length
+        if totalLength < ttsPlayedEndIndex {
+            ttsPlayedEndIndex = totalLength
+        }
+        ttsQueuedEndIndex = max(ttsQueuedEndIndex, ttsPlayedEndIndex)
+
+        guard ttsQueuedEndIndex < totalLength else { return }
+
+        let unread = (confirmedTranslation as NSString).substring(from: ttsQueuedEndIndex)
+        guard !unread.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+
+        speechService.speakSentences(from: unread, startingAt: ttsQueuedEndIndex)
+        ttsQueuedEndIndex = totalLength
+    }
+
+    private func handleConfirmedTranslationForTTS() {
+        guard isTranslationTTSEnabled else { return }
+        queueUnreadConfirmedSpeech()
     }
 
     func refreshLanguageAvailability() async {

@@ -67,6 +67,19 @@ enum TargetLanguage: String, CaseIterable, Identifiable {
         Locale.Language(identifier: rawValue)
     }
 
+    var speechSynthesisLanguage: String { rawValue }
+
+    var speechSynthesisLanguageCandidates: [String] {
+        switch self {
+        case .chinese:
+            return ["zh-CN", "zh-TW", "zh-Hans", "zh"]
+        case .portuguese:
+            return ["pt-BR", "pt-PT", "pt"]
+        default:
+            return [rawValue]
+        }
+    }
+
     static func matching(_ locale: Locale.Language) -> TargetLanguage? {
         if let code = locale.languageCode?.identifier,
            let match = TargetLanguage(rawValue: code) {

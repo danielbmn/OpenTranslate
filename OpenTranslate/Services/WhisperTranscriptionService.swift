@@ -87,11 +87,13 @@ final class WhisperTranscriptionService: ObservableObject {
     @Published private(set) var computeLabel = "Neural Engine"
 
     private static let liveTextDebounceNanoseconds: UInt64 = 300_000_000
+    private static let liveEmptyHoldNanoseconds: UInt64 = 450_000_000
 
     private var whisperKit: WhisperKit?
     private var streamTranscriber: AudioStreamTranscriber?
     private var loadTask: Task<Void, Never>?
     private var liveDebounceTask: Task<Void, Never>?
+    private var liveEmptyHoldTask: Task<Void, Never>?
     private var rawPendingText = ""
     private var memoryWarningObserver: NSObjectProtocol?
 
@@ -228,18 +230,20 @@ final class WhisperTranscriptionService: ObservableObject {
                 }
 
                 let modelFolder: URL
+                let loadProgressRange: ClosedRange<Double>
                 if let local = Self.localModelFolder(for: selectedModel) {
                     modelFolder = local
                     isModelInstalled = true
-                    setLoading(progress: 0.10, status: "Found local model")
+                    setLoading(progress: 0.08, status: "Found local model")
+                    loadProgressRange = 0.08 ... 0.96
                 } else {
-                    setDownloading(progress: 0.05, status: "Starting download…")
+                    setDownloading(progress: 0.02, status: "Starting download…")
                     modelFolder = try await WhisperKit.download(
                         variant: selectedModel.rawValue,
                         progressCallback: { [weak self] progress in
                             Task { @MainActor [weak self] in
                                 guard let self else { return }
-                                let mapped = 0.05 + progress.fractionCompleted * 0.45
+                                let mapped = 0.02 + progress.fractionCompleted * 0.36
                                 let percent = Int(mapped * 100)
                                 self.setDownloading(
                                     progress: mapped,
@@ -249,12 +253,16 @@ final class WhisperTranscriptionService: ObservableObject {
                         }
                     )
                     isModelInstalled = true
-                    setDownloading(progress: 0.50, status: "Download complete")
+                    setLoading(progress: 0.38, status: "Download complete — preparing model…")
+                    loadProgressRange = 0.38 ... 0.96
                 }
 
                 try Task.checkCancellation()
 
-                let kit = try await loadModelLowMemory(modelFolder: modelFolder)
+                let kit = try await loadModelLowMemory(
+                    modelFolder: modelFolder,
+                    progressRange: loadProgressRange
+                )
                 whisperKit = kit
                 await finishLoadingProgress()
                 phase = .ready
@@ -269,17 +277,21 @@ final class WhisperTranscriptionService: ObservableObject {
     }
 
     /// GPU avoids ANE/BNNS compiler caches that fail on iOS 26 beta (iPhone 17).
-    private func loadModelLowMemory(modelFolder: URL) async throws -> WhisperKit {
+    private func loadModelLowMemory(
+        modelFolder: URL,
+        progressRange: ClosedRange<Double>
+    ) async throws -> WhisperKit {
         let profiles = Self.computeProfiles()
         var lastError: Error?
         let hasCachedCompile = ModelCacheCleaner.hasCompilationCache()
+        let prewarmUpper = progressRange.lowerBound + (progressRange.upperBound - progressRange.lowerBound) * 0.48
 
         for (index, profile) in profiles.enumerated() {
             try Task.checkCancellation()
 
             computeLabel = profile.label
             setLoading(
-                progress: 0.10,
+                progress: progressRange.lowerBound,
                 status: "Loading on \(profile.label) (\(index + 1)/\(profiles.count))…"
             )
 
@@ -313,8 +325,9 @@ final class WhisperTranscriptionService: ObservableObject {
                 if hasCachedCompile {
                     try await WhisperModelLoader.runPhase(
                         modelFolder: modelFolder,
-                        progressRange: 0.10 ... 0.95,
+                        progressRange: progressRange,
                         status: "Loading \(selectedModel.displayName) on \(profile.label)…",
+                        trackCompileCache: false,
                         reportProgress: reportProgress
                     ) {
                         try await kit!.loadModels()
@@ -322,16 +335,18 @@ final class WhisperTranscriptionService: ObservableObject {
                 } else {
                     try await WhisperModelLoader.runPhase(
                         modelFolder: modelFolder,
-                        progressRange: 0.10 ... 0.55,
-                        status: "Preparing \(selectedModel.displayName) on \(profile.label)…",
+                        progressRange: progressRange.lowerBound ... prewarmUpper,
+                        status: "Compiling \(selectedModel.displayName) on \(profile.label)…",
+                        trackCompileCache: true,
                         reportProgress: reportProgress
                     ) {
                         try await kit!.prewarmModels()
                     }
                     try await WhisperModelLoader.runPhase(
                         modelFolder: modelFolder,
-                        progressRange: 0.55 ... 0.95,
+                        progressRange: prewarmUpper ... progressRange.upperBound,
                         status: "Loading \(selectedModel.displayName) on \(profile.label)…",
+                        trackCompileCache: false,
                         reportProgress: reportProgress
                     ) {
                         try await kit!.loadModels()
@@ -449,7 +464,7 @@ final class WhisperTranscriptionService: ObservableObject {
             tokenizer: kit.tokenizer!,
             audioProcessor: kit.audioProcessor,
             decodingOptions: options,
-            requiredSegmentsForConfirmation: 2,
+            requiredSegmentsForConfirmation: 1,
             silenceThreshold: 0.28,
             compressionCheckWindow: 60,
             useVAD: true
@@ -474,7 +489,7 @@ final class WhisperTranscriptionService: ObservableObject {
         guard let transcriber = streamTranscriber else { return }
         await transcriber.stopStreamTranscription()
         streamTranscriber = nil
-        flushPendingLiveText()
+        finalizeTranscriptOnStop()
         phase = .ready
     }
 
@@ -527,35 +542,91 @@ final class WhisperTranscriptionService: ObservableObject {
             lastPublishedPeak = peak
         }
 
-        let confirmed = state.confirmedSegments
-            .map(\.text)
-            .joined(separator: " ")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let whisperConfirmed = whisperConfirmedText(from: state)
+        let previousConfirmedLength = confirmedText.count
+        if whisperConfirmed != confirmedText {
+            confirmedText = whisperConfirmed
+        }
+        let confirmedJustGrew = confirmedText.count > previousConfirmedLength
 
-        let unconfirmed = state.unconfirmedSegments
+        let fullTail = fullTailText(from: state)
+        let live = suffixAfterConfirmed(confirmed: confirmedText, tail: fullTail)
+        scheduleLiveTextUpdate(live, confirmedJustGrew: confirmedJustGrew)
+    }
+
+    private func whisperConfirmedText(from state: AudioStreamTranscriber.State) -> String {
+        state.confirmedSegments
             .map(\.text)
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func fullTailText(from state: AudioStreamTranscriber.State) -> String {
+        var parts = state.unconfirmedSegments
+            .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
 
         let inProgress = state.currentText
             .trimmingCharacters(in: .whitespacesAndNewlines)
-
-        if confirmed != confirmedText {
-            confirmedText = confirmed
-        }
-
-        var pending = unconfirmed
         if !inProgress.isEmpty, inProgress != "Waiting for speech..." {
-            pending = [pending, inProgress]
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
+            parts.append(inProgress)
         }
-        scheduleLiveTextUpdate(pending)
+
+        return parts.joined(separator: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Gray text = tail of Whisper's hypothesis not yet in confirmed segments.
+    private func suffixAfterConfirmed(confirmed: String, tail: String) -> String {
+        let confirmed = confirmed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let tail = tail.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !tail.isEmpty else { return "" }
+        guard !confirmed.isEmpty else { return tail }
+        if confirmed.hasSuffix(tail) { return "" }
+
+        let confirmedWords = confirmed.split(separator: " ").map(String.init)
+        let tailWords = tail.split(separator: " ").map(String.init)
+        guard !confirmedWords.isEmpty, !tailWords.isEmpty else { return tail }
+
+        var overlap = 0
+        let maxOverlap = min(confirmedWords.count, tailWords.count)
+        for index in 1...maxOverlap {
+            let confirmedSuffix = confirmedWords.suffix(index).joined(separator: " ")
+            let tailPrefix = tailWords.prefix(index).joined(separator: " ")
+            if confirmedSuffix.caseInsensitiveCompare(tailPrefix) == .orderedSame {
+                overlap = index
+            }
+        }
+
+        if overlap > 0 {
+            return tailWords.dropFirst(overlap).joined(separator: " ")
+        }
+        return tail
+    }
+
+    private func finalizeTranscriptOnStop() {
+        flushPendingLiveText()
+        let pending = liveText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !pending.isEmpty else {
+            clearLiveTextState()
+            return
+        }
+
+        if !confirmedText.hasSuffix(pending) {
+            if confirmedText.isEmpty {
+                confirmedText = pending
+            } else {
+                confirmedText += " " + pending
+            }
+        }
+        clearLiveTextState()
     }
 
     private func clearLiveTextState() {
         liveDebounceTask?.cancel()
         liveDebounceTask = nil
+        liveEmptyHoldTask?.cancel()
+        liveEmptyHoldTask = nil
         rawPendingText = ""
         liveText = ""
     }
@@ -569,9 +640,25 @@ final class WhisperTranscriptionService: ObservableObject {
         rawPendingText = ""
     }
 
-    private func scheduleLiveTextUpdate(_ pending: String) {
-        if pending.isEmpty {
+    private func scheduleLiveTextUpdate(_ pending: String, confirmedJustGrew: Bool = false) {
+        liveEmptyHoldTask?.cancel()
+        liveEmptyHoldTask = nil
+
+        if confirmedJustGrew, pending.isEmpty {
             clearLiveTextState()
+            return
+        }
+
+        if pending.isEmpty {
+            rawPendingText = ""
+            liveDebounceTask?.cancel()
+            liveDebounceTask = nil
+            liveEmptyHoldTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: Self.liveEmptyHoldNanoseconds)
+                guard !Task.isCancelled, let self else { return }
+                guard self.rawPendingText.isEmpty else { return }
+                self.liveText = ""
+            }
             return
         }
 

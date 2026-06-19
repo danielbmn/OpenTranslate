@@ -18,9 +18,13 @@
 		91C740DCE4A61373B85EEE4E /* OpenTranslateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */; };
 		996DF3EBFF806A659B559094 /* TranslationLanguageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */; };
 		BF1E2DBFCF36B6ED8A309F29 /* TargetLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */; };
+		C9F1A2B34E5D678901234567 /* AppTextSizeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */; };
+		C9F1A2B54E5D678901234567 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F1A2B44E5D678901234567 /* SettingsView.swift */; };
 		C3D15C18F0C2C5325D205DE1 /* ModelCacheCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */; };
 		DF1149C45C80DCA75517F500 /* TranscriptionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */; };
 		E22C04303CAD1D5DFA44D92C /* LanguageDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */; };
+		F1A2B3C4D5E6789012345ABC /* SpeechSynthesisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A2B3C3D5E6789012345ABC /* SpeechSynthesisService.swift */; };
+		A1B2C3D4E5F6789012345DEF /* AudioRouteHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +32,8 @@
 		35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenTranslateApp.swift; sourceTree = "<group>"; };
 		3EDA8EB9072E8AFAEC044FC4 /* OpenTranslate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTranslate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetLanguage.swift; sourceTree = "<group>"; };
+		C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTextSizeSettings.swift; sourceTree = "<group>"; };
+		C9F1A2B44E5D678901234567 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		5ED2BBE16201F4B9109FB920 /* OpenTranslate.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTranslate.entitlements; sourceTree = "<group>"; };
 		652B68F0FCC26FD65E039D21 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionViewModel.swift; sourceTree = "<group>"; };
@@ -39,6 +45,8 @@
 		E44AF520DED225E36056B6BC /* ModelSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSetupView.swift; sourceTree = "<group>"; };
 		E4719EE428A4A416E3997638 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLanguageService.swift; sourceTree = "<group>"; };
+		F1A2B3C3D5E6789012345ABC /* SpeechSynthesisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesisService.swift; sourceTree = "<group>"; };
+		A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRouteHelper.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -60,6 +68,7 @@
 				E44AF520DED225E36056B6BC /* ModelSetupView.swift */,
 				ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */,
 				B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */,
+				C9F1A2B44E5D678901234567 /* SettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -76,6 +85,7 @@
 			isa = PBXGroup;
 			children = (
 				515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */,
+				C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -96,6 +106,8 @@
 				FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */,
 				D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */,
 				C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */,
+				F1A2B3C3D5E6789012345ABC /* SpeechSynthesisService.swift */,
+				A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -202,12 +214,16 @@
 				316382FB8103DFC7B8265BD3 /* ModelSetupView.swift in Sources */,
 				91C740DCE4A61373B85EEE4E /* OpenTranslateApp.swift in Sources */,
 				BF1E2DBFCF36B6ED8A309F29 /* TargetLanguage.swift in Sources */,
+				C9F1A2B34E5D678901234567 /* AppTextSizeSettings.swift in Sources */,
+				C9F1A2B54E5D678901234567 /* SettingsView.swift in Sources */,
 				DF1149C45C80DCA75517F500 /* TranscriptionViewModel.swift in Sources */,
 				996DF3EBFF806A659B559094 /* TranslationLanguageService.swift in Sources */,
 				21D1C16275D18A2D6E73A460 /* RecordingMicButton.swift in Sources */,
 				B8E4A1C92F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift in Sources */,
 				4D6D91DD10264CED2ADC5555 /* WhisperModelLoader.swift in Sources */,
 				7A05795DF15E2474455B4FEA /* WhisperTranscriptionService.swift in Sources */,
+				F1A2B3C4D5E6789012345ABC /* SpeechSynthesisService.swift in Sources */,
+				A1B2C3D4E5F6789012345DEF /* AudioRouteHelper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -282,8 +298,8 @@
 				DEVELOPMENT_TEAM = LT5XZ5278F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = OpenTranslate;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenTranslate transcribes your speech in real time using on-device AI. Microphone access is required.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Open Translate";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Open Translate transcribes your speech in real time using on-device AI. Microphone access is required.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -310,8 +326,8 @@
 				DEVELOPMENT_TEAM = LT5XZ5278F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = OpenTranslate;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenTranslate transcribes your speech in real time using on-device AI. Microphone access is required.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Open Translate";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Open Translate transcribes your speech in real time using on-device AI. Microphone access is required.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

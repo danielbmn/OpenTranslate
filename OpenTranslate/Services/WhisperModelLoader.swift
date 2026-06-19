@@ -29,25 +29,42 @@ enum WhisperModelLoader {
         components(in: modelFolder).reduce(0) { $0 + $1.weight }
     }
 
-    /// Runs a load phase while advancing progress based on on-disk model size.
+    /// Runs a load phase while advancing progress from compile-cache growth and conservative time creep.
     static func runPhase(
         modelFolder: URL,
         progressRange: ClosedRange<Double>,
         status: String,
+        trackCompileCache: Bool = false,
         reportProgress: @escaping @MainActor (Double, String) -> Void,
         operation: () async throws -> Void
     ) async throws {
         let totalBytes = totalByteCount(in: modelFolder)
-        let timeConstant = max(12.0, Double(totalBytes) / 8_000_000.0)
         let span = progressRange.upperBound - progressRange.lowerBound
+        let creepCap = progressRange.lowerBound + span * 0.88
+        let baselineCacheBytes = trackCompileCache ? ModelCacheCleaner.compilationCacheByteCount() : 0
+        let expectedCompileBytes = max(Int64(Double(totalBytes) * 3.5), 400_000_000)
+        let timeConstant = max(
+            trackCompileCache ? 45.0 : 18.0,
+            Double(totalBytes) / (trackCompileCache ? 3_500_000.0 : 10_000_000.0)
+        )
 
         let creepTask = Task { @MainActor in
             let start = Date()
             while !Task.isCancelled {
                 let elapsed = Date().timeIntervalSince(start)
-                let fraction = (1 - exp(-elapsed / timeConstant)) * 0.98
-                reportProgress(progressRange.lowerBound + span * fraction, status)
-                try? await Task.sleep(nanoseconds: 200_000_000)
+                let timeFraction = (1 - exp(-elapsed / timeConstant)) * 0.88
+
+                var fraction = timeFraction
+                if trackCompileCache {
+                    let cacheDelta = ModelCacheCleaner.compilationCacheByteCount() - baselineCacheBytes
+                    if cacheDelta > 0, expectedCompileBytes > 0 {
+                        let cacheFraction = min(0.88, Double(cacheDelta) / Double(expectedCompileBytes))
+                        fraction = max(fraction, cacheFraction)
+                    }
+                }
+
+                reportProgress(min(creepCap, progressRange.lowerBound + span * fraction), status)
+                try? await Task.sleep(nanoseconds: 250_000_000)
             }
         }
 
