@@ -48,11 +48,12 @@ struct RecordingMicButton: View {
                 displayLevel = 0
             }
         }
-        .onReceive(
-            Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
-        ) { _ in
+        .task(id: isRecording) {
             guard isRecording else { return }
-            tickSmoothing()
+            while !Task.isCancelled {
+                tickSmoothing()
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
         }
     }
 

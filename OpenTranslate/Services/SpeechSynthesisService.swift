@@ -1,37 +1,9 @@
 import AVFoundation
 import Combine
 import Foundation
-import NaturalLanguage
-
-private enum TTSSentenceSplitter {
-    struct Segment {
-        let text: String
-        let offset: Int
-    }
-
-    static func segments(in text: String, baseOffset: Int) -> [Segment] {
-        guard !text.isEmpty else { return [] }
-
-        let tokenizer = NLTokenizer(unit: .sentence)
-        tokenizer.string = text
-        var segments: [Segment] = []
-
-        tokenizer.enumerateTokens(in: text.startIndex..<text.endIndex) { tokenRange, _ in
-            let sentence = String(text[tokenRange])
-            let nsRange = NSRange(tokenRange, in: text)
-            segments.append(Segment(text: sentence, offset: baseOffset + nsRange.location))
-            return true
-        }
-
-        if segments.isEmpty {
-            segments.append(Segment(text: text, offset: baseOffset))
-        }
-        return segments
-    }
-}
 
 @MainActor
-final class SpeechSynthesisService: NSObject, ObservableObject {
+final class SpeechSynthesisService: NSObject, ObservableObject, TranslationSpeechSynthesizing {
     @Published private(set) var isSpeaking = false
     @Published private(set) var speakingRange: NSRange?
 
@@ -39,6 +11,7 @@ final class SpeechSynthesisService: NSObject, ObservableObject {
 
     private let synthesizer = AVSpeechSynthesizer()
     private var voice: AVSpeechSynthesisVoice?
+    private var isRecordingActive = false
     private var utteranceOffsets: [ObjectIdentifier: Int] = [:]
     private var utteranceEndOffsets: [ObjectIdentifier: Int] = [:]
     private var pendingUtteranceCount = 0
@@ -49,20 +22,19 @@ final class SpeechSynthesisService: NSObject, ObservableObject {
     }
 
     @discardableResult
+    func configure(for language: TargetLanguage) async -> Bool {
+        configure(languageCandidates: language.speechSynthesisLanguageCandidates)
+    }
+
+    @discardableResult
     func configure(languageCandidates: [String]) -> Bool {
-        for code in languageCandidates {
-            if let voice = AVSpeechSynthesisVoice(language: code) {
-                self.voice = voice
-                activateAudioSession()
-                return true
-            }
+        guard let best = Self.bestVoice(for: languageCandidates) else {
+            voice = nil
+            return false
         }
-        if let fallback = AVSpeechSynthesisVoice(language: "en-US") {
-            voice = fallback
-            activateAudioSession()
-            return true
-        }
-        return false
+        voice = best
+        activateAudioSession()
+        return true
     }
 
     func speakSentences(from text: String, startingAt offset: Int) {
@@ -76,7 +48,7 @@ final class SpeechSynthesisService: NSObject, ObservableObject {
 
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         let id = ObjectIdentifier(utterance)
         utteranceOffsets[id] = atOffset
         utteranceEndOffsets[id] = atOffset + (text as NSString).length
@@ -94,18 +66,66 @@ final class SpeechSynthesisService: NSObject, ObservableObject {
         speakingRange = nil
     }
 
+    func setRecordingActive(_ active: Bool) {
+        isRecordingActive = active
+        activateAudioSession()
+    }
+
+    private static func bestVoice(for languageCandidates: [String]) -> AVSpeechSynthesisVoice? {
+        let matching = AVSpeechSynthesisVoice.speechVoices().filter { voice in
+            languageCandidates.contains { candidate in
+                voice.language == candidate || voice.language.hasPrefix(candidate + "-")
+            }
+        }
+
+        let premium = matching.filter { $0.quality == .premium }
+        if let best = premium.max(by: { voiceRank($0) < voiceRank($1) }) {
+            return best
+        }
+
+        let enhanced = matching.filter { $0.quality == .enhanced }
+        if let best = enhanced.max(by: { voiceRank($0) < voiceRank($1) }) {
+            return best
+        }
+
+        return nil
+    }
+
+    private static func voiceRank(_ voice: AVSpeechSynthesisVoice) -> Int {
+        var rank = qualityRank(voice.quality)
+        if voice.identifier.localizedCaseInsensitiveContains("premium") {
+            rank += 4
+        }
+        return rank
+    }
+
+    private static func qualityRank(_ quality: AVSpeechSynthesisVoiceQuality) -> Int {
+        switch quality {
+        case .premium: return 3
+        case .enhanced: return 2
+        default: return 1
+        }
+    }
+
     private func activateAudioSession() {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.mixWithOthers, .duckOthers, .defaultToSpeaker])
+        if isRecordingActive {
+            try? session.setCategory(
+                .playAndRecord,
+                mode: .spokenAudio,
+                options: [.mixWithOthers, .duckOthers, .defaultToSpeaker]
+            )
+        } else {
+            try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        }
         try? session.setActive(true)
     }
 
-    private func utteranceDidFinish(_ utterance: AVSpeechUtterance) {
-        let id = ObjectIdentifier(utterance)
-        if let endOffset = utteranceEndOffsets.removeValue(forKey: id) {
+    private func utteranceDidFinish(utteranceID: ObjectIdentifier) {
+        if let endOffset = utteranceEndOffsets.removeValue(forKey: utteranceID) {
             onUtteranceFinished?(endOffset)
         }
-        utteranceOffsets.removeValue(forKey: id)
+        utteranceOffsets.removeValue(forKey: utteranceID)
         pendingUtteranceCount = max(0, pendingUtteranceCount - 1)
         if pendingUtteranceCount == 0, !synthesizer.isSpeaking {
             isSpeaking = false
@@ -129,14 +149,16 @@ extension SpeechSynthesisService: AVSpeechSynthesizerDelegate {
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let utteranceID = ObjectIdentifier(utterance)
         Task { @MainActor [weak self] in
-            self?.utteranceDidFinish(utterance)
+            self?.utteranceDidFinish(utteranceID: utteranceID)
         }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        let utteranceID = ObjectIdentifier(utterance)
         Task { @MainActor [weak self] in
-            self?.utteranceDidFinish(utterance)
+            self?.utteranceDidFinish(utteranceID: utteranceID)
         }
     }
 }

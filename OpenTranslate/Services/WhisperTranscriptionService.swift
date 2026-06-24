@@ -1,7 +1,8 @@
 import CoreML
 import Foundation
+import MLX
 import UIKit
-import WhisperKit
+@preconcurrency import WhisperKit
 
 enum WhisperModelChoice: String, CaseIterable, Identifiable {
     case largeTurbo = "large-v3-v20240930_626MB"
@@ -82,20 +83,68 @@ final class WhisperTranscriptionService: ObservableObject {
     @Published private(set) var phase: Phase = .awaitingDownload
     @Published private(set) var confirmedText = ""
     @Published private(set) var liveText = ""
+    /// Bumped whenever live/pending transcript changes so translation can refresh before UI debounce.
+    @Published private(set) var liveTextRevision = 0
     @Published private(set) var bufferEnergy: [Float] = []
     @Published private(set) var isModelInstalled = false
     @Published private(set) var computeLabel = "Neural Engine"
 
+    /// True when Whisper is running on Core ML + Neural Engine (not GPU fallback).
+    var runsOnNeuralEngine: Bool {
+        computeLabel == Self.neuralEngineProfile.label
+    }
+
+    private static let installingStatus = "Installing Translate AI"
     private static let liveTextDebounceNanoseconds: UInt64 = 300_000_000
     private static let liveEmptyHoldNanoseconds: UInt64 = 450_000_000
-
     private var whisperKit: WhisperKit?
+    private static let fastLoadModelKey = "whisperFastLoadModelVariant"
+    private static let fastLoadComputeKey = "whisperFastLoadComputeLabel"
+    /// Bumped when load strategy changes so stale compiler caches are not reused blindly.
+    private static let fastLoadProfileTag = "ne-v1"
+
+    /// True when this model compiled successfully on this device before.
+    private static func hasFastLoadPath(for model: WhisperModelChoice) -> Bool {
+        guard localModelFolder(for: model) != nil else { return false }
+        guard ModelCacheCleaner.hasCompilationCache(minimumBytes: 50_000_000) else { return false }
+
+        let marker = UserDefaults.standard.string(forKey: fastLoadModelKey)
+        if marker == fastLoadMarker(for: model) { return true }
+
+        // Compile cache can survive a crash/OOM before the marker was saved.
+        if marker == nil || marker?.hasPrefix(model.rawValue) == true {
+            return true
+        }
+        return false
+    }
+
+    private static func markFastLoadReady(for model: WhisperModelChoice, computeLabel: String) {
+        UserDefaults.standard.set(fastLoadMarker(for: model), forKey: fastLoadModelKey)
+        UserDefaults.standard.set(computeLabel, forKey: fastLoadComputeKey)
+    }
+
+    var expectsFastLoad: Bool {
+        Self.hasFastLoadPath(for: selectedModel)
+    }
+
+    private static func savedComputeLabel() -> String? {
+        UserDefaults.standard.string(forKey: fastLoadComputeKey)
+    }
+
+    private static func fastLoadMarker(for model: WhisperModelChoice) -> String {
+        "\(model.rawValue)-\(fastLoadProfileTag)"
+    }
     private var streamTranscriber: AudioStreamTranscriber?
     private var loadTask: Task<Void, Never>?
     private var liveDebounceTask: Task<Void, Never>?
     private var liveEmptyHoldTask: Task<Void, Never>?
     private var rawPendingText = ""
-    private var memoryWarningObserver: NSObjectProtocol?
+    nonisolated(unsafe) private var memoryWarningObserver: NSObjectProtocol?
+
+    /// Called before Whisper download/compile so the host can free Kokoro, translation, etc.
+    var willBeginHeavyLoad: (@MainActor () async -> Void)?
+    /// Called on memory warnings while compile/load is in flight.
+    var onMemoryPressureDuringLoad: (@MainActor () async -> Void)?
 
     private var lastEnergyPublish = Date.distantPast
     private var lastPublishedPeak: Float = 0
@@ -103,6 +152,14 @@ final class WhisperTranscriptionService: ObservableObject {
     var modelDisplayName: String { selectedModel.displayName }
     var modelSizeLabel: String { selectedModel.sizeLabel }
     var modelIdentifier: String { selectedModel.rawValue }
+
+    /// Freshest gray (unconfirmed) text for translation — skips UI debounce/hold delays.
+    var effectiveLiveText: String {
+        let pending = rawPendingText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !pending.isEmpty { return pending }
+        if liveEmptyHoldTask != nil { return "" }
+        return liveText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     init() {
         memoryWarningObserver = NotificationCenter.default.addObserver(
@@ -172,7 +229,13 @@ final class WhisperTranscriptionService: ObservableObject {
     }
 
     var isReady: Bool {
+        guard whisperKit != nil else { return false }
         if case .ready = phase { return true }
+        if case .transcribing = phase { return true }
+        return false
+    }
+
+    var isTranscribing: Bool {
         if case .transcribing = phase { return true }
         return false
     }
@@ -195,14 +258,42 @@ final class WhisperTranscriptionService: ObservableObject {
         guard isModelInstalled else { return }
         guard loadTask == nil, !isReady, !isBusy else { return }
         if case .error = phase { return }
+        if MLXMemoryGate.isKokoroResident {
+            let savedCompute = Self.savedComputeLabel()
+            if savedCompute == Self.gpuProfile.label {
+                print("[Whisper] autoLoadModelIfInstalled skipped — Kokoro resident and Whisper uses GPU")
+                return
+            }
+            // Whisper on ANE (Core ML) + Kokoro on GPU (MLX) can coexist.
+        }
         downloadAndLoadModel()
     }
 
     func clearCompilationCache() {
         let freed = ModelCacheCleaner.clearCompilationCaches()
+        UserDefaults.standard.removeObject(forKey: Self.fastLoadModelKey)
+        UserDefaults.standard.removeObject(forKey: Self.fastLoadComputeKey)
         if freed > 0, case .error = phase {
             phase = .awaitingDownload
         }
+    }
+
+    /// Loads Whisper if the model is on disk but not in memory yet.
+    func ensureLoadedForRecording() async -> Bool {
+        if isReady, whisperKit != nil { return true }
+        guard isModelInstalled else { return false }
+        if case .error = phase { return false }
+
+        if loadTask == nil, !isReady {
+            print("[Whisper] ensureLoadedForRecording: loading model (not in memory — may take ~30s on first compile)")
+            downloadAndLoadModel()
+        }
+
+        while isBusy {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+
+        return isReady && whisperKit != nil
     }
 
     func downloadAndLoadModel() {
@@ -210,93 +301,134 @@ final class WhisperTranscriptionService: ObservableObject {
         guard !isReady else { return }
 
         loadTask = Task {
-            do {
-                try Self.validateStorage(for: selectedModel)
+            defer { loadTask = nil }
 
-                let modelAlreadyOnDevice = Self.localModelFolder(for: selectedModel) != nil
-                let hasCachedCompile = ModelCacheCleaner.hasCompilationCache()
+            var allowFastLoad = Self.hasFastLoadPath(for: selectedModel)
 
-                if modelAlreadyOnDevice, hasCachedCompile {
-                    setLoading(progress: 0.05, status: "Using existing compiler cache")
-                } else {
-                    setLoading(progress: 0.02, status: "Clearing compiler cache…")
-                    let freed = ModelCacheCleaner.clearCompilationCaches()
-                    if freed > 0 {
-                        setLoading(
-                            progress: 0.05,
-                            status: "Freed \(ModelCacheCleaner.formattedByteCount(freed)) of compiler cache"
-                        )
+            for attempt in 0 ..< 2 {
+                await willBeginHeavyLoad?()
+
+                do {
+                    try Task.checkCancellation()
+                    try Self.validateStorage(for: selectedModel)
+
+                    if !allowFastLoad {
+                        try await clearCompilerCachesForFreshLoad()
+                    } else {
+                        setLoading(progress: 0.05, status: Self.installingStatus)
                     }
-                }
 
-                let modelFolder: URL
-                let loadProgressRange: ClosedRange<Double>
-                if let local = Self.localModelFolder(for: selectedModel) {
-                    modelFolder = local
-                    isModelInstalled = true
-                    setLoading(progress: 0.08, status: "Found local model")
-                    loadProgressRange = 0.08 ... 0.96
-                } else {
-                    setDownloading(progress: 0.02, status: "Starting download…")
-                    modelFolder = try await WhisperKit.download(
-                        variant: selectedModel.rawValue,
-                        progressCallback: { [weak self] progress in
-                            Task { @MainActor [weak self] in
-                                guard let self else { return }
-                                let mapped = 0.02 + progress.fractionCompleted * 0.36
-                                let percent = Int(mapped * 100)
-                                self.setDownloading(
-                                    progress: mapped,
-                                    status: "Downloading… \(percent)%"
-                                )
-                            }
-                        }
+                    let (modelFolder, loadProgressRange) = try await resolveModelFolderAndProgressRange()
+
+                    try Task.checkCancellation()
+
+                    let kit = try await loadModelLowMemory(
+                        modelFolder: modelFolder,
+                        progressRange: loadProgressRange,
+                        allowFastLoad: allowFastLoad
                     )
-                    isModelInstalled = true
-                    setLoading(progress: 0.38, status: "Download complete — preparing model…")
-                    loadProgressRange = 0.38 ... 0.96
+                    whisperKit = kit
+                    Self.markFastLoadReady(for: selectedModel, computeLabel: computeLabel)
+                    await finishLoadingProgress()
+                    phase = .ready
+                    return
+                } catch is CancellationError {
+                    phase = .awaitingDownload
+                    return
+                } catch {
+                    print("[Whisper] load attempt \(attempt + 1) failed — \(error)")
+                    await whisperKit?.unloadModels()
+                    whisperKit = nil
+                    ModelCacheCleaner.clearCompilationCaches()
+                    UserDefaults.standard.removeObject(forKey: Self.fastLoadModelKey)
+                    UserDefaults.standard.removeObject(forKey: Self.fastLoadComputeKey)
+                    GPU.clearCache()
+                    allowFastLoad = false
+
+                    if attempt == 0 {
+                        setLoading(progress: 0.05, status: Self.installingStatus)
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        continue
+                    }
+
+                    phase = .error(friendlyErrorMessage(for: error))
+                    return
                 }
-
-                try Task.checkCancellation()
-
-                let kit = try await loadModelLowMemory(
-                    modelFolder: modelFolder,
-                    progressRange: loadProgressRange
-                )
-                whisperKit = kit
-                await finishLoadingProgress()
-                phase = .ready
-            } catch is CancellationError {
-                phase = .awaitingDownload
-            } catch {
-                ModelCacheCleaner.clearCompilationCaches()
-                phase = .error(friendlyErrorMessage(for: error))
             }
-            loadTask = nil
         }
     }
 
-    /// GPU avoids ANE/BNNS compiler caches that fail on iOS 26 beta (iPhone 17).
+    private func clearCompilerCachesForFreshLoad() async throws {
+        if ModelCacheCleaner.hasCompilationCache(minimumBytes: 50_000_000) {
+            setLoading(progress: 0.05, status: Self.installingStatus)
+            return
+        }
+
+        setLoading(progress: 0.02, status: Self.installingStatus)
+        let freed = ModelCacheCleaner.clearCompilationCaches()
+        GPU.clearCache()
+        MLXMemoryGate.softMemoryPressure()
+        if freed > 0 {
+            setLoading(progress: 0.04, status: Self.installingStatus)
+        } else {
+            setLoading(progress: 0.04, status: Self.installingStatus)
+        }
+        try await Task.sleep(nanoseconds: 500_000_000)
+        try Task.checkCancellation()
+    }
+
+    private func resolveModelFolderAndProgressRange() async throws -> (URL, ClosedRange<Double>) {
+        if let local = Self.localModelFolder(for: selectedModel) {
+            isModelInstalled = true
+            setLoading(progress: 0.08, status: Self.installingStatus)
+            return (local, 0.08 ... 0.96)
+        }
+
+        setDownloading(progress: 0.02, status: Self.installingStatus)
+        let modelFolder = try await WhisperKit.download(
+            variant: selectedModel.rawValue,
+            progressCallback: { @Sendable [weak self] progress in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    let mapped = 0.02 + progress.fractionCompleted * 0.36
+                    let percent = Int(mapped * 100)
+                                self.setDownloading(
+                                    progress: mapped,
+                                    status: Self.installingStatus
+                                )
+                }
+            }
+        )
+        isModelInstalled = true
+        setLoading(progress: 0.38, status: Self.installingStatus)
+        return (modelFolder, 0.38 ... 0.96)
+    }
+
+    /// Core ML on Apple Neural Engine (GPU fallback if compile fails).
     private func loadModelLowMemory(
         modelFolder: URL,
-        progressRange: ClosedRange<Double>
+        progressRange: ClosedRange<Double>,
+        allowFastLoad: Bool
     ) async throws -> WhisperKit {
-        let profiles = Self.computeProfiles()
+        let profiles = computeProfiles(allowFastLoad: allowFastLoad)
         var lastError: Error?
-        let hasCachedCompile = ModelCacheCleaner.hasCompilationCache()
         let prewarmUpper = progressRange.lowerBound + (progressRange.upperBound - progressRange.lowerBound) * 0.48
 
         for (index, profile) in profiles.enumerated() {
             try Task.checkCancellation()
 
             computeLabel = profile.label
-            setLoading(
-                progress: progressRange.lowerBound,
-                status: "Loading on \(profile.label) (\(index + 1)/\(profiles.count))…"
-            )
+            if !allowFastLoad {
+                setLoading(
+                    progress: progressRange.lowerBound,
+                    status: Self.installingStatus
+                )
+            }
 
             if index > 0 {
                 ModelCacheCleaner.clearCompilationCaches()
+                UserDefaults.standard.removeObject(forKey: Self.fastLoadModelKey)
+                UserDefaults.standard.removeObject(forKey: Self.fastLoadComputeKey)
                 try await Task.sleep(nanoseconds: 1_000_000_000)
             }
 
@@ -318,47 +450,54 @@ final class WhisperTranscriptionService: ObservableObject {
                     try await WhisperKit(config)
                 }
 
-                let reportProgress: @MainActor (Double, String) -> Void = { [weak self] progress, status in
-                    self?.setLoading(progress: progress, status: status)
+                guard let loadedKit = kit else {
+                    throw ModelSetupError.loadFailed
                 }
 
-                if hasCachedCompile {
+                let reportProgress: @MainActor (Double, String) -> Void = { [weak self] progress, _ in
+                    guard let self else { return }
+                    self.setLoading(progress: progress, status: Self.installingStatus)
+                }
+
+                if allowFastLoad {
                     try await WhisperModelLoader.runPhase(
                         modelFolder: modelFolder,
                         progressRange: progressRange,
-                        status: "Loading \(selectedModel.displayName) on \(profile.label)…",
+                        status: Self.installingStatus,
                         trackCompileCache: false,
                         reportProgress: reportProgress
                     ) {
-                        try await kit!.loadModels()
+                        try await loadedKit.loadModels()
                     }
                 } else {
                     try await WhisperModelLoader.runPhase(
                         modelFolder: modelFolder,
                         progressRange: progressRange.lowerBound ... prewarmUpper,
-                        status: "Compiling \(selectedModel.displayName) on \(profile.label)…",
+                        status: Self.installingStatus,
                         trackCompileCache: true,
                         reportProgress: reportProgress
                     ) {
-                        try await kit!.prewarmModels()
+                        try await loadedKit.prewarmModels()
                     }
+                    Self.markFastLoadReady(for: selectedModel, computeLabel: profile.label)
+
                     try await WhisperModelLoader.runPhase(
                         modelFolder: modelFolder,
                         progressRange: prewarmUpper ... progressRange.upperBound,
-                        status: "Loading \(selectedModel.displayName) on \(profile.label)…",
+                        status: Self.installingStatus,
                         trackCompileCache: false,
                         reportProgress: reportProgress
                     ) {
-                        try await kit!.loadModels()
+                        try await loadedKit.loadModels()
                     }
                 }
 
-                return kit!
+                return loadedKit
             } catch {
                 await kit?.unloadModels()
                 kit = nil
-                ModelCacheCleaner.clearCompilationCaches()
                 lastError = error
+                print("[Whisper] profile \(profile.label) failed — \(error)")
                 try await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
@@ -369,13 +508,27 @@ final class WhisperTranscriptionService: ObservableObject {
         throw ModelSetupError.loadFailed
     }
 
+    private func computeProfiles(allowFastLoad: Bool) -> [ComputeProfile] {
+        if allowFastLoad {
+            if let label = Self.savedComputeLabel(), let profile = Self.profile(matchingLabel: label) {
+                return [profile]
+            }
+            return [Self.neuralEngineProfile, Self.gpuProfile]
+        }
+        return [Self.neuralEngineProfile, Self.gpuProfile]
+    }
+
+    private static func profile(matchingLabel label: String) -> ComputeProfile? {
+        switch label {
+        case neuralEngineProfile.label: return neuralEngineProfile
+        case gpuProfile.label: return gpuProfile
+        default: return nil
+        }
+    }
+
     private struct ComputeProfile {
         let label: String
         let options: ModelComputeOptions
-    }
-
-    private static func computeProfiles() -> [ComputeProfile] {
-        [neuralEngineProfile, gpuProfile]
     }
 
     private static let neuralEngineProfile = ComputeProfile(
@@ -399,25 +552,65 @@ final class WhisperTranscriptionService: ObservableObject {
     func cancelSetup() {
         loadTask?.cancel()
         loadTask = nil
-        Task {
-            await whisperKit?.unloadModels()
+        Task { @MainActor [weak self] in
+            await self?.whisperKit?.unloadModels()
         }
         if !isReady {
             phase = .awaitingDownload
         }
     }
 
+    /// Stops live decode and unloads weights — only needed when Whisper shares GPU with Kokoro.
+    func releaseForNeuralPlayback() async {
+        if isTranscribing {
+            await stopTranscription()
+        } else if streamTranscriber != nil {
+            await streamTranscriber?.stopStreamTranscription()
+            streamTranscriber = nil
+            if case .transcribing = phase {
+                phase = .ready
+            }
+        }
+        await Task.yield()
+        await releaseModelsIfIdle(quiet: true)
+    }
+
+    /// Frees Whisper MLX weights so Kokoro TTS can use GPU memory.
+    /// When `quiet` is true, leaves phase unchanged so UI does not show a download overlay.
+    /// Never cancels an in-flight compile — that can crash WhisperKit/MLX native code.
+    func releaseModelsIfIdle(quiet: Bool = false) async {
+        if case .transcribing = phase { return }
+        if loadTask != nil {
+            print("[Whisper] releaseModelsIfIdle skipped — compile/load still running")
+            return
+        }
+        guard whisperKit != nil else { return }
+
+        print("[Whisper] releaseModelsIfIdle unloading weights")
+        await whisperKit?.unloadModels()
+        whisperKit = nil
+        if !quiet {
+            GPU.clearCache()
+            if isModelInstalled {
+                phase = .awaitingDownload
+            }
+        }
+    }
+
     private func handleMemoryWarning() {
-        guard isBusy else { return }
-        ModelCacheCleaner.clearCompilationCaches()
-        cancelSetup()
-        phase = .error(ModelSetupError.outOfMemory.localizedDescription)
+        GPU.clearCache()
+        ModelCacheCleaner.reclaimTransientCompileArtifacts()
+        if loadTask != nil || isBusy {
+            print("[Whisper] handleMemoryWarning — soft reclaim during compile/load")
+            Task { @MainActor in
+                await self.onMemoryPressureDuringLoad?()
+            }
+            return
+        }
     }
 
     private static func validateStorage(for model: WhisperModelChoice) throws {
-        let modelOnDevice = localModelFolder(for: model) != nil
-        let hasCachedCompile = ModelCacheCleaner.hasCompilationCache()
-        if modelOnDevice, hasCachedCompile {
+        if localModelFolder(for: model) != nil {
             return
         }
 
@@ -441,8 +634,14 @@ final class WhisperTranscriptionService: ObservableObject {
         if text.contains("no space left on device") {
             return "Compiler cache is full. Tap Clear Compiler Cache and free iPhone storage in Settings, then try again."
         }
+        if text.contains("mpsgraph") || text.contains("failed to read resource") {
+            return "GPU compiler cache was corrupt — cleared automatically. Try again; if it keeps failing, tap Clear Compiler Cache or switch to Base model."
+        }
         if text.contains("bnns") || text.contains("milcompilerforane") || text.contains("e5rt") {
-            return "Neural Engine compile failed — cache was cleared. Free storage and try again, or switch to Base."
+            return "Neural Engine compile failed — close other apps, free storage, then try again or switch to Base model."
+        }
+        if text.contains("out of memory") || text.contains("oom") || text.contains("malloc") {
+            return "Not enough memory for model compile. Close other apps and try the Base model."
         }
         return error.localizedDescription
     }
@@ -468,7 +667,7 @@ final class WhisperTranscriptionService: ObservableObject {
             silenceThreshold: 0.28,
             compressionCheckWindow: 60,
             useVAD: true
-        ) { [weak self] _, newState in
+        ) { @Sendable [weak self] _, newState in
             Task { @MainActor [weak self] in
                 self?.applyStreamState(newState)
             }
@@ -498,6 +697,18 @@ final class WhisperTranscriptionService: ObservableObject {
         clearLiveTextState()
     }
 
+    /// Replaces on-screen transcript text without touching Whisper state.
+    func replaceTranscript(confirmed: String, live: String) {
+        confirmedText = confirmed
+        liveDebounceTask?.cancel()
+        liveDebounceTask = nil
+        liveEmptyHoldTask?.cancel()
+        liveEmptyHoldTask = nil
+        rawPendingText = ""
+        liveText = live
+        liveTextRevision += 1
+    }
+
     private func setDownloading(progress: Double, status: String) {
         phase = .downloading(progress: clamped(progress), status: status)
     }
@@ -515,7 +726,10 @@ final class WhisperTranscriptionService: ObservableObject {
         try? await Task.sleep(nanoseconds: 300_000_000)
     }
 
-    private func withTimeout<T>(seconds: TimeInterval, operation: @escaping () async throws -> T) async throws -> T {
+    private func withTimeout<T: Sendable>(
+        seconds: TimeInterval,
+        operation: @escaping @Sendable () async throws -> T
+    ) async throws -> T {
         try await withThrowingTaskGroup(of: T.self) { group in
             group.addTask {
                 try await operation()
@@ -537,7 +751,7 @@ final class WhisperTranscriptionService: ObservableObject {
         let peak = state.bufferEnergy.last ?? state.bufferEnergy.max() ?? 0
         let now = Date()
         if now.timeIntervalSince(lastEnergyPublish) >= 0.1 || abs(peak - lastPublishedPeak) > 0.04 {
-            bufferEnergy = state.bufferEnergy
+            bufferEnergy = Array(state.bufferEnergy.suffix(32))
             lastEnergyPublish = now
             lastPublishedPeak = peak
         }
@@ -546,6 +760,9 @@ final class WhisperTranscriptionService: ObservableObject {
         let previousConfirmedLength = confirmedText.count
         if whisperConfirmed != confirmedText {
             confirmedText = whisperConfirmed
+            if confirmedText.count != previousConfirmedLength {
+                liveTextRevision += 1
+            }
         }
         let confirmedJustGrew = confirmedText.count > previousConfirmedLength
 
@@ -629,6 +846,7 @@ final class WhisperTranscriptionService: ObservableObject {
         liveEmptyHoldTask = nil
         rawPendingText = ""
         liveText = ""
+        liveTextRevision += 1
     }
 
     private func flushPendingLiveText() {
@@ -653,11 +871,13 @@ final class WhisperTranscriptionService: ObservableObject {
             rawPendingText = ""
             liveDebounceTask?.cancel()
             liveDebounceTask = nil
+            liveTextRevision += 1
             liveEmptyHoldTask = Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: Self.liveEmptyHoldNanoseconds)
                 guard !Task.isCancelled, let self else { return }
                 guard self.rawPendingText.isEmpty else { return }
                 self.liveText = ""
+                self.liveTextRevision += 1
             }
             return
         }
@@ -669,6 +889,7 @@ final class WhisperTranscriptionService: ObservableObject {
             try? await Task.sleep(nanoseconds: Self.liveTextDebounceNanoseconds)
             guard !Task.isCancelled, let self, self.rawPendingText == pending else { return }
             self.liveText = pending
+            self.liveTextRevision += 1
         }
     }
 

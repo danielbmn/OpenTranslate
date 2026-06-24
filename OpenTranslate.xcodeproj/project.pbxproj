@@ -8,45 +8,115 @@
 
 /* Begin PBXBuildFile section */
 		21D1C16275D18A2D6E73A460 /* RecordingMicButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */; };
-		B8E4A1C92F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */; };
 		26ECAF48D8506DEC5718F184 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 652B68F0FCC26FD65E039D21 /* Assets.xcassets */; };
 		2B7752B88B6B0C302A5416B5 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7C00AB62E83283CD2F2BBD06 /* WhisperKit */; };
 		316382FB8103DFC7B8265BD3 /* ModelSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44AF520DED225E36056B6BC /* ModelSetupView.swift */; };
 		47AFC2C94214DB7DE694217A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4719EE428A4A416E3997638 /* ContentView.swift */; };
+		L4UNCH5PL4SH0V3RL4Y0001 /* LaunchSplashOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = L4UNCH5PL4SH0V3RL4Y0002 /* LaunchSplashOverlay.swift */; };
+		V0IC3PR3P4R3V13W00000001 /* VoiceModelPrepareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V0IC3PR3P4R3V13W00000002 /* VoiceModelPrepareView.swift */; };
 		4D6D91DD10264CED2ADC5555 /* WhisperModelLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */; };
+		6789012345678ABCDEF0123 /* MLXKokoroSpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6789012345678ABCDEF012 /* MLXKokoroSpeechService.swift */; };
+		789012345678ABCDEF01234 /* TranslationSpeechRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 789012345678ABCDEF0123 /* TranslationSpeechRouter.swift */; };
 		7A05795DF15E2474455B4FEA /* WhisperTranscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */; };
+		89012345678ABCDEF012345 /* voices.npz in Resources */ = {isa = PBXBuildFile; fileRef = 89012345678ABCDEF01234 /* voices.npz */; };
 		91C740DCE4A61373B85EEE4E /* OpenTranslateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */; };
 		996DF3EBFF806A659B559094 /* TranslationLanguageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */; };
+		T7R4NSD3BUG000000000001 /* TranslationDebug.swift in Sources */ = {isa = PBXBuildFile; fileRef = T7R4NSD3BUG000000000002 /* TranslationDebug.swift */; };
+		A1B2C3D4E5F6789012345DEF /* AudioRouteHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */; };
+		B2C3D4E5F6789012345678AB /* TTSSentenceSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E3F6789012345678AB /* TTSSentenceSplitter.swift */; };
+		B8E4A1C92F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */; };
 		BF1E2DBFCF36B6ED8A309F29 /* TargetLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */; };
+		C0NV3RS4T10ND1R3CT10N01 /* ConversationDirection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0NV3RS4T10ND1R3CT10N02 /* ConversationDirection.swift */; };
+		R3C0NC1L3R34S0N00000001 /* TranslationReconcileReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = R3C0NC1L3R34S0N00000002 /* TranslationReconcileReason.swift */; };
+		C3D15C18F0C2C5325D205DE1 /* ModelCacheCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */; };
+		C3D4E5F6789012345678ABC /* TranslationSpeechSynthesizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D4E5F3789012345678ABC /* TranslationSpeechSynthesizing.swift */; };
 		C9F1A2B34E5D678901234567 /* AppTextSizeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */; };
 		C9F1A2B54E5D678901234567 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F1A2B44E5D678901234567 /* SettingsView.swift */; };
-		C3D15C18F0C2C5325D205DE1 /* ModelCacheCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */; };
+		D3BUGV1EW000000000001 /* DebugSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BUGV1EW000000000002 /* DebugSettingsView.swift */; };
+		D4E5F6789012345678ABCDE /* TTSEngineChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6789012345678ABCD /* TTSEngineChoice.swift */; };
 		DF1149C45C80DCA75517F500 /* TranscriptionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */; };
 		E22C04303CAD1D5DFA44D92C /* LanguageDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */; };
+		E5F6789012345678ABCDEF0 /* MLXMemoryGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F6789012345678ABCDE /* MLXMemoryGate.swift */; };
+		EMBEDESPEAK00000000001 /* eSpeakNGLib in Embed Frameworks */ = {isa = PBXBuildFile; productRef = ESPEAKPROD000000000001 /* eSpeakNGLib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		EMBEDKOKORO00000000001 /* KokoroSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = K0K0R0SW1FT1NFR4M3PR0D6 /* KokoroSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		ESPEAKFW00000000000001 /* eSpeakNGLib in Frameworks */ = {isa = PBXBuildFile; productRef = ESPEAKPROD000000000001 /* eSpeakNGLib */; };
 		F1A2B3C4D5E6789012345ABC /* SpeechSynthesisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A2B3C3D5E6789012345ABC /* SpeechSynthesisService.swift */; };
-		A1B2C3D4E5F6789012345DEF /* AudioRouteHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */; };
+		F6789012345678ABCDEF012 /* KokoroModelLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6789012345678ABCDEF01 /* KokoroModelLoader.swift */; };
+		K0K0R0AUD000000000001 /* KokoroAudioMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0AUD000000000002 /* KokoroAudioMetrics.swift */; };
+		K0K0R0ENV000000000001 /* KokoroEnvironmentCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0ENV000000000002 /* KokoroEnvironmentCheck.swift */; };
+		K0K0R0EXP000000000001 /* KokoroDiagnosticExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0EXP000000000002 /* KokoroDiagnosticExport.swift */; };
+		K0K0R0LANG000000000001 /* KokoroLanguageSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0LANG000000000002 /* KokoroLanguageSupport.swift */; };
+		K0K0R0PL4YB4CK00000001 /* KokoroPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0PL4YB4CK00000002 /* KokoroPlayback.swift */; };
+		N3UR4LV01CE000000000001 /* NeuralVoiceLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = N3UR4LV01CE000000000002 /* NeuralVoiceLog.swift */; };
+		K0K0R0QL1TY00000000001 /* KokoroQualityGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0QL1TY00000000002 /* KokoroQualityGate.swift */; };
+		K0K0R0SW1FT1NFR4M3W0RK5 /* KokoroSwift in Frameworks */ = {isa = PBXBuildFile; productRef = K0K0R0SW1FT1NFR4M3PR0D6 /* KokoroSwift */; };
+		K0K0R0T3ST000000000001 /* KokoroTestHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0T3ST000000000002 /* KokoroTestHarness.swift */; };
+		K0K0R0VOICE000000000001 /* KokoroVoiceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = K0K0R0VOICE000000000002 /* KokoroVoiceLoader.swift */; };
+		MLXFW0000000000000001 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = MLXPROD00000000000001 /* MLX */; };
+		MLXUTILSFW000000000001 /* MLXUtilsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = MLXUTILSPROD0000000001 /* MLXUtilsLibrary */; };
+		Z1PF0UND4FW00000000001 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = Z1PF0UND4PR0D0000000001 /* ZIPFoundation */; };
+		SH4R3SH33T000000000001 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = SH4R3SH33T000000000002 /* ShareSheet.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EMBEDFW0000000000000001 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				EMBEDKOKORO00000000001 /* KokoroSwift in Embed Frameworks */,
+				EMBEDESPEAK00000000001 /* eSpeakNGLib in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCacheCleaner.swift; sourceTree = "<group>"; };
 		35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenTranslateApp.swift; sourceTree = "<group>"; };
 		3EDA8EB9072E8AFAEC044FC4 /* OpenTranslate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTranslate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetLanguage.swift; sourceTree = "<group>"; };
-		C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTextSizeSettings.swift; sourceTree = "<group>"; };
-		C9F1A2B44E5D678901234567 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C0NV3RS4T10ND1R3CT10N02 /* ConversationDirection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationDirection.swift; sourceTree = "<group>"; };
+		R3C0NC1L3R34S0N00000002 /* TranslationReconcileReason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationReconcileReason.swift; sourceTree = "<group>"; };
 		5ED2BBE16201F4B9109FB920 /* OpenTranslate.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTranslate.entitlements; sourceTree = "<group>"; };
 		652B68F0FCC26FD65E039D21 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6789012345678ABCDEF012 /* MLXKokoroSpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXKokoroSpeechService.swift; sourceTree = "<group>"; };
+		789012345678ABCDEF0123 /* TranslationSpeechRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSpeechRouter.swift; sourceTree = "<group>"; };
 		81078B31B1DF9B926AC9A6B6 /* TranscriptionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionViewModel.swift; sourceTree = "<group>"; };
+		89012345678ABCDEF01234 /* voices.npz */ = {isa = PBXFileReference; lastKnownFileType = file; path = voices.npz; sourceTree = "<group>"; };
+		A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRouteHelper.swift; sourceTree = "<group>"; };
 		ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingMicButton.swift; sourceTree = "<group>"; };
-		B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageDownloadProgressRing.swift; sourceTree = "<group>"; };
 		AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageDetector.swift; sourceTree = "<group>"; };
+		B2C3D4E3F6789012345678AB /* TTSSentenceSplitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSSentenceSplitter.swift; sourceTree = "<group>"; };
+		B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageDownloadProgressRing.swift; sourceTree = "<group>"; };
+		C3D4E5F3789012345678ABC /* TranslationSpeechSynthesizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSpeechSynthesizing.swift; sourceTree = "<group>"; };
 		C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperTranscriptionService.swift; sourceTree = "<group>"; };
+		C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTextSizeSettings.swift; sourceTree = "<group>"; };
+		C9F1A2B44E5D678901234567 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D3BUGV1EW000000000002 /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
+		D4E5F6789012345678ABCD /* TTSEngineChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSEngineChoice.swift; sourceTree = "<group>"; };
 		D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperModelLoader.swift; sourceTree = "<group>"; };
 		E44AF520DED225E36056B6BC /* ModelSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSetupView.swift; sourceTree = "<group>"; };
 		E4719EE428A4A416E3997638 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLanguageService.swift; sourceTree = "<group>"; };
+		L4UNCH5PL4SH0V3RL4Y0002 /* LaunchSplashOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchSplashOverlay.swift; sourceTree = "<group>"; };
+		V0IC3PR3P4R3V13W00000002 /* VoiceModelPrepareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelPrepareView.swift; sourceTree = "<group>"; };
+		E5F6789012345678ABCDE /* MLXMemoryGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXMemoryGate.swift; sourceTree = "<group>"; };
 		F1A2B3C3D5E6789012345ABC /* SpeechSynthesisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesisService.swift; sourceTree = "<group>"; };
-		A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRouteHelper.swift; sourceTree = "<group>"; };
+		F6789012345678ABCDEF01 /* KokoroModelLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroModelLoader.swift; sourceTree = "<group>"; };
+		FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLanguageService.swift; sourceTree = "<group>"; };
+		T7R4NSD3BUG000000000002 /* TranslationDebug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationDebug.swift; sourceTree = "<group>"; };
+		K0K0R0AUD000000000002 /* KokoroAudioMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroAudioMetrics.swift; sourceTree = "<group>"; };
+		K0K0R0ENV000000000002 /* KokoroEnvironmentCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroEnvironmentCheck.swift; sourceTree = "<group>"; };
+		K0K0R0EXP000000000002 /* KokoroDiagnosticExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroDiagnosticExport.swift; sourceTree = "<group>"; };
+		K0K0R0LANG000000000002 /* KokoroLanguageSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroLanguageSupport.swift; sourceTree = "<group>"; };
+		K0K0R0PL4YB4CK00000002 /* KokoroPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroPlayback.swift; sourceTree = "<group>"; };
+		N3UR4LV01CE000000000002 /* NeuralVoiceLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeuralVoiceLog.swift; sourceTree = "<group>"; };
+		K0K0R0QL1TY00000000002 /* KokoroQualityGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroQualityGate.swift; sourceTree = "<group>"; };
+		K0K0R0T3ST000000000002 /* KokoroTestHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroTestHarness.swift; sourceTree = "<group>"; };
+		K0K0R0VOICE000000000002 /* KokoroVoiceLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroVoiceLoader.swift; sourceTree = "<group>"; };
+		SH4R3SH33T000000000002 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -55,6 +125,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				2B7752B88B6B0C302A5416B5 /* WhisperKit in Frameworks */,
+				K0K0R0SW1FT1NFR4M3W0RK5 /* KokoroSwift in Frameworks */,
+				ESPEAKFW00000000000001 /* eSpeakNGLib in Frameworks */,
+				MLXUTILSFW000000000001 /* MLXUtilsLibrary in Frameworks */,
+				Z1PF0UND4FW00000000001 /* ZIPFoundation in Frameworks */,
+				MLXFW0000000000000001 /* MLX in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,10 +140,14 @@
 			isa = PBXGroup;
 			children = (
 				E4719EE428A4A416E3997638 /* ContentView.swift */,
+				L4UNCH5PL4SH0V3RL4Y0002 /* LaunchSplashOverlay.swift */,
+				V0IC3PR3P4R3V13W00000002 /* VoiceModelPrepareView.swift */,
 				E44AF520DED225E36056B6BC /* ModelSetupView.swift */,
 				ACCC2F173B0E72D03DD1B2EB /* RecordingMicButton.swift */,
 				B8E4A1C82F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift */,
 				C9F1A2B44E5D678901234567 /* SettingsView.swift */,
+				D3BUGV1EW000000000002 /* DebugSettingsView.swift */,
+				SH4R3SH33T000000000002 /* ShareSheet.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -84,8 +163,11 @@
 		2BED21F9A38A12F223915B77 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				C0NV3RS4T10ND1R3CT10N02 /* ConversationDirection.swift */,
+				R3C0NC1L3R34S0N00000002 /* TranslationReconcileReason.swift */,
 				515700FFEEE3BD3AE4CECCF8 /* TargetLanguage.swift */,
 				C9F1A2B24E5D678901234567 /* AppTextSizeSettings.swift */,
+				D4E5F6789012345678ABCD /* TTSEngineChoice.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -104,10 +186,26 @@
 				AE839AED8E3E3E8ED2529FF7 /* LanguageDetector.swift */,
 				2713B12C6078D8625A6DE884 /* ModelCacheCleaner.swift */,
 				FE09986EA6840A994ACC27EF /* TranslationLanguageService.swift */,
+				T7R4NSD3BUG000000000002 /* TranslationDebug.swift */,
 				D78E7867151B3ABDA3EC101A /* WhisperModelLoader.swift */,
 				C42436A4BE941D53222DB544 /* WhisperTranscriptionService.swift */,
 				F1A2B3C3D5E6789012345ABC /* SpeechSynthesisService.swift */,
 				A1B2C3D3E5F6789012345DEF /* AudioRouteHelper.swift */,
+				B2C3D4E3F6789012345678AB /* TTSSentenceSplitter.swift */,
+				C3D4E5F3789012345678ABC /* TranslationSpeechSynthesizing.swift */,
+				E5F6789012345678ABCDE /* MLXMemoryGate.swift */,
+				F6789012345678ABCDEF01 /* KokoroModelLoader.swift */,
+				K0K0R0LANG000000000002 /* KokoroLanguageSupport.swift */,
+				K0K0R0VOICE000000000002 /* KokoroVoiceLoader.swift */,
+				K0K0R0T3ST000000000002 /* KokoroTestHarness.swift */,
+				K0K0R0AUD000000000002 /* KokoroAudioMetrics.swift */,
+				K0K0R0ENV000000000002 /* KokoroEnvironmentCheck.swift */,
+				K0K0R0EXP000000000002 /* KokoroDiagnosticExport.swift */,
+				K0K0R0PL4YB4CK00000002 /* KokoroPlayback.swift */,
+				N3UR4LV01CE000000000002 /* NeuralVoiceLog.swift */,
+				K0K0R0QL1TY00000000002 /* KokoroQualityGate.swift */,
+				6789012345678ABCDEF012 /* MLXKokoroSpeechService.swift */,
+				789012345678ABCDEF0123 /* TranslationSpeechRouter.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -124,6 +222,7 @@
 			isa = PBXGroup;
 			children = (
 				652B68F0FCC26FD65E039D21 /* Assets.xcassets */,
+				R3S0URC3S0000000000001 /* Resources */,
 				5ED2BBE16201F4B9109FB920 /* OpenTranslate.entitlements */,
 				35790E809D13ED0365B78C2A /* OpenTranslateApp.swift */,
 				2BED21F9A38A12F223915B77 /* Models */,
@@ -132,6 +231,14 @@
 				035E10B9B6DF271A50C3B7FD /* Views */,
 			);
 			path = OpenTranslate;
+			sourceTree = "<group>";
+		};
+		R3S0URC3S0000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				89012345678ABCDEF01234 /* voices.npz */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -144,6 +251,7 @@
 				93F184164E3FED92DB712025 /* Sources */,
 				24B491A9D530B183150967D0 /* Resources */,
 				F53FDDB911F3B392A253689B /* Frameworks */,
+				EMBEDFW0000000000000001 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -152,6 +260,11 @@
 			name = OpenTranslate;
 			packageProductDependencies = (
 				7C00AB62E83283CD2F2BBD06 /* WhisperKit */,
+				K0K0R0SW1FT1NFR4M3PR0D6 /* KokoroSwift */,
+				ESPEAKPROD000000000001 /* eSpeakNGLib */,
+				MLXUTILSPROD0000000001 /* MLXUtilsLibrary */,
+				Z1PF0UND4PR0D0000000001 /* ZIPFoundation */,
+				MLXPROD00000000000001 /* MLX */,
 			);
 			productName = OpenTranslate;
 			productReference = 3EDA8EB9072E8AFAEC044FC4 /* OpenTranslate.app */;
@@ -183,6 +296,12 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				1620384346383F4EDE3C9870 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */,
+				K0K0R0P4CK4G3R3F0000001 /* XCLocalSwiftPackageReference "Packages/kokoro-ios" */,
+				ESPEAKPKG00000000000001 /* XCLocalSwiftPackageReference "Packages/eSpeakNGSwift" */,
+				MISAKIPKG00000000000001 /* XCLocalSwiftPackageReference "Packages/MisakiSwift" */,
+				MLXUTILSPKG000000000001 /* XCRemoteSwiftPackageReference "MLXUtilsLibrary" */,
+				Z1PF0UND4PKG000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				MLXSWIFTPKG000000000001 /* XCRemoteSwiftPackageReference "mlx-swift" */,
 			);
 			projectDirPath = "";
 			projectRoot = "";
@@ -198,6 +317,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				26ECAF48D8506DEC5718F184 /* Assets.xcassets in Resources */,
+				89012345678ABCDEF012345 /* voices.npz in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -209,21 +329,44 @@
 			buildActionMask = 2147483647;
 			files = (
 				47AFC2C94214DB7DE694217A /* ContentView.swift in Sources */,
+				L4UNCH5PL4SH0V3RL4Y0001 /* LaunchSplashOverlay.swift in Sources */,
+				V0IC3PR3P4R3V13W00000001 /* VoiceModelPrepareView.swift in Sources */,
 				E22C04303CAD1D5DFA44D92C /* LanguageDetector.swift in Sources */,
 				C3D15C18F0C2C5325D205DE1 /* ModelCacheCleaner.swift in Sources */,
 				316382FB8103DFC7B8265BD3 /* ModelSetupView.swift in Sources */,
 				91C740DCE4A61373B85EEE4E /* OpenTranslateApp.swift in Sources */,
 				BF1E2DBFCF36B6ED8A309F29 /* TargetLanguage.swift in Sources */,
+				C0NV3RS4T10ND1R3CT10N01 /* ConversationDirection.swift in Sources */,
+				R3C0NC1L3R34S0N00000001 /* TranslationReconcileReason.swift in Sources */,
 				C9F1A2B34E5D678901234567 /* AppTextSizeSettings.swift in Sources */,
 				C9F1A2B54E5D678901234567 /* SettingsView.swift in Sources */,
 				DF1149C45C80DCA75517F500 /* TranscriptionViewModel.swift in Sources */,
 				996DF3EBFF806A659B559094 /* TranslationLanguageService.swift in Sources */,
+				T7R4NSD3BUG000000000001 /* TranslationDebug.swift in Sources */,
 				21D1C16275D18A2D6E73A460 /* RecordingMicButton.swift in Sources */,
 				B8E4A1C92F0D4E8A1B2C3D4E /* LanguageDownloadProgressRing.swift in Sources */,
 				4D6D91DD10264CED2ADC5555 /* WhisperModelLoader.swift in Sources */,
 				7A05795DF15E2474455B4FEA /* WhisperTranscriptionService.swift in Sources */,
 				F1A2B3C4D5E6789012345ABC /* SpeechSynthesisService.swift in Sources */,
 				A1B2C3D4E5F6789012345DEF /* AudioRouteHelper.swift in Sources */,
+				B2C3D4E5F6789012345678AB /* TTSSentenceSplitter.swift in Sources */,
+				C3D4E5F6789012345678ABC /* TranslationSpeechSynthesizing.swift in Sources */,
+				D4E5F6789012345678ABCDE /* TTSEngineChoice.swift in Sources */,
+				E5F6789012345678ABCDEF0 /* MLXMemoryGate.swift in Sources */,
+				F6789012345678ABCDEF012 /* KokoroModelLoader.swift in Sources */,
+				K0K0R0LANG000000000001 /* KokoroLanguageSupport.swift in Sources */,
+				K0K0R0VOICE000000000001 /* KokoroVoiceLoader.swift in Sources */,
+				K0K0R0T3ST000000000001 /* KokoroTestHarness.swift in Sources */,
+				K0K0R0AUD000000000001 /* KokoroAudioMetrics.swift in Sources */,
+				K0K0R0ENV000000000001 /* KokoroEnvironmentCheck.swift in Sources */,
+				K0K0R0EXP000000000001 /* KokoroDiagnosticExport.swift in Sources */,
+				K0K0R0PL4YB4CK00000001 /* KokoroPlayback.swift in Sources */,
+				N3UR4LV01CE000000000001 /* NeuralVoiceLog.swift in Sources */,
+				K0K0R0QL1TY00000000001 /* KokoroQualityGate.swift in Sources */,
+				SH4R3SH33T000000000001 /* ShareSheet.swift in Sources */,
+				D3BUGV1EW000000000001 /* DebugSettingsView.swift in Sources */,
+				6789012345678ABCDEF0123 /* MLXKokoroSpeechService.swift in Sources */,
+				789012345678ABCDEF01234 /* TranslationSpeechRouter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -432,6 +575,21 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		ESPEAKPKG00000000000001 /* XCLocalSwiftPackageReference "Packages/eSpeakNGSwift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/eSpeakNGSwift;
+		};
+		MISAKIPKG00000000000001 /* XCLocalSwiftPackageReference "Packages/MisakiSwift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MisakiSwift;
+		};
+		K0K0R0P4CK4G3R3F0000001 /* XCLocalSwiftPackageReference "Packages/kokoro-ios" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "Packages/kokoro-ios";
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		1620384346383F4EDE3C9870 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -441,6 +599,30 @@
 				minimumVersion = 0.9.0;
 			};
 		};
+		MLXSWIFTPKG000000000001 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 0.29.1;
+			};
+		};
+		MLXUTILSPKG000000000001 /* XCRemoteSwiftPackageReference "MLXUtilsLibrary" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mlalma/MLXUtilsLibrary.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.0.6;
+			};
+		};
+		Z1PF0UND4PKG000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.20;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -448,6 +630,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1620384346383F4EDE3C9870 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
 			productName = WhisperKit;
+		};
+		ESPEAKPROD000000000001 /* eSpeakNGLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ESPEAKPKG00000000000001 /* XCLocalSwiftPackageReference "Packages/eSpeakNGSwift" */;
+			productName = eSpeakNGLib;
+		};
+		K0K0R0SW1FT1NFR4M3PR0D6 /* KokoroSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = K0K0R0P4CK4G3R3F0000001 /* XCLocalSwiftPackageReference "Packages/kokoro-ios" */;
+			productName = KokoroSwift;
+		};
+		MLXPROD00000000000001 /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = MLXSWIFTPKG000000000001 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
+		};
+		MLXUTILSPROD0000000001 /* MLXUtilsLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = MLXUTILSPKG000000000001 /* XCRemoteSwiftPackageReference "MLXUtilsLibrary" */;
+			productName = MLXUtilsLibrary;
+		};
+		Z1PF0UND4PR0D0000000001 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = Z1PF0UND4PKG000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

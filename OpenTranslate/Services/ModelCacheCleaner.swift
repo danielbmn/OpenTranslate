@@ -57,6 +57,15 @@ enum ModelCacheCleaner {
         return freedBytes
     }
 
+    /// Drops incomplete compile artifacts without removing finished e5 bundles.
+    static func reclaimTransientCompileArtifacts() {
+        let fileManager = FileManager.default
+        guard let cachesRoot = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first else {
+            return
+        }
+        removeStaleTemporaryBundles(in: cachesRoot, fileManager: fileManager)
+    }
+
     static func availableImportantStorageBytes() -> Int64? {
         guard let cachesRoot = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else {
             return nil

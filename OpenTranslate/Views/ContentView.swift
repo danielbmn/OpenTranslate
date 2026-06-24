@@ -8,37 +8,47 @@ struct ContentView: View {
     @State private var textSizeStep = AppTextSizeStep.stored()
 
     var body: some View {
+        let hideAppChrome = viewModel.showFullVoiceModelPrepareScreen || viewModel.showLaunchSplashWhileLoading
+
         NavigationStack {
             Group {
                 if viewModel.needsModelSetup {
                     modelSetupArea
-                } else if viewModel.isPreparingVoiceModel {
-                    voiceModelLoadingScreen
+                } else if viewModel.showFullVoiceModelPrepareScreen {
+                    VoiceModelPrepareView(
+                        progress: viewModel.progress,
+                        onCancel: { viewModel.cancelModelSetup() }
+                    )
+                } else if viewModel.showLaunchSplashWhileLoading {
+                    LaunchSplashOverlay(
+                        progress: viewModel.progress,
+                        statusMessage: viewModel.launchSplashStatusMessage
+                    )
                 } else {
                     VStack(spacing: 0) {
                         splitTranscriptArea
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        bottomPanel
-                    }
                 }
             }
-            .navigationTitle("Open Translate")
+            .navigationTitle(hideAppChrome ? "" : "Open Translate")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
+                if !hideAppChrome {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            showSettings = true
+                        } label: {
+                            Image(systemName: "gearshape")
+                        }
+                        .accessibilityLabel("Settings")
                     }
-                    .accessibilityLabel("Settings")
                 }
             }
+            .toolbar(hideAppChrome ? .hidden : .visible, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
-                SettingsView(textSizeStep: $textSizeStep)
+                SettingsView(viewModel: viewModel, textSizeStep: $textSizeStep)
             }
             .onChange(of: textSizeStep) { _, step in
                 step.store()
@@ -50,7 +60,7 @@ struct ContentView: View {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(.ultraThickMaterial, in: Capsule())
-                        .padding(.bottom, 80)
+                        .padding(.bottom, 24)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -63,31 +73,16 @@ struct ContentView: View {
                 UIApplication.shared.isIdleTimerDisabled = false
                 viewModel.onDisappear()
             }
-            .translationTask(viewModel.translationConfiguration) { session in
-                await viewModel.runTranslationSession(session: session)
-            }
-            .onChange(of: viewModel.confirmedText) { _, _ in
-                viewModel.onTranscriptUpdated()
-            }
-            .onChange(of: viewModel.liveText) { _, _ in
-                viewModel.onTranscriptUpdated()
+            .background {
+                TranslationTaskHost(
+                    configuration: viewModel.translationConfiguration,
+                    onSession: { session in
+                        await viewModel.runTranslationSession(session: session)
+                    }
+                )
+                .id(viewModel.translationSessionHostGeneration)
             }
         }
-    }
-
-    private var voiceModelLoadingScreen: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            ProgressView()
-                .controlSize(.large)
-            Text("Installing Speech Ai")
-                .font(.title2.weight(.semibold))
-            Text("\(Int(viewModel.progress * 100))%")
-                .font(.title.monospacedDigit())
-                .foregroundStyle(.secondary)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var modelSetupArea: some View {
@@ -132,7 +127,8 @@ struct ContentView: View {
                 .font(.caption)
                 .foregroundStyle(.red)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+                .padding(.horizontal)
+                .padding(.vertical, 6)
                 .background(Color.red.opacity(0.08))
         }
     }
@@ -140,37 +136,54 @@ struct ContentView: View {
     private var splitTranscriptArea: some View {
         VStack(spacing: 0) {
             TranscriptPanel(
-                title: "Original",
-                systemImage: "waveform",
-                confirmed: viewModel.confirmedText,
-                live: viewModel.liveText,
-                isEmpty: viewModel.fullTranscript.isEmpty,
-                emptyTitle: "Real-time transcription",
-                emptyMessage: "Tap the microphone to start. Speech stays on your iPhone — nothing is sent to the cloud.",
-                scrollID: "transcript",
-                textSizeStep: textSizeStep
+                title: viewModel.isListeningUp ? "You" : "Them",
+                systemImage: viewModel.isListeningUp ? "character.bubble" : "waveform",
+                confirmed: viewModel.isListeningUp ? viewModel.confirmedTranslation : viewModel.confirmedText,
+                live: viewModel.isListeningUp ? viewModel.liveTranslation : viewModel.liveText,
+                isEmpty: viewModel.isListeningUp
+                    ? viewModel.fullTranslation.isEmpty && viewModel.translationPrepareError == nil
+                    : viewModel.fullTranscript.isEmpty,
+                emptyTitle: viewModel.isListeningUp ? viewModel.translationEmptyTitle : "Real-time transcription",
+                emptyMessage: viewModel.isListeningUp
+                    ? viewModel.translationEmptyMessage
+                    : "Tap the microphone to start. Speech stays on your iPhone — nothing is sent to the cloud.",
+                scrollID: "top-pane",
+                textSizeStep: textSizeStep,
+                playedEndIndex: viewModel.isListeningUp ? viewModel.ttsPlayedEndIndex : 0,
+                speakingRange: viewModel.isListeningUp ? viewModel.ttsSpeakingRange : nil,
+                overlayMessage: viewModel.isListeningUp ? viewModel.translationPrepareError : nil,
+                overlayActionTitle: viewModel.isListeningUp && viewModel.translationPrepareError != nil ? "Try Again" : nil,
+                overlayAction: viewModel.isListeningUp && viewModel.translationPrepareError != nil
+                    ? { viewModel.retryLanguageDownload() }
+                    : nil
             ) {
                 SourceLanguagePicker(viewModel: viewModel)
             }
             .frame(maxHeight: .infinity)
 
-            Divider()
+            centerControlStrip
 
             TranscriptPanel(
-                title: "Translation",
-                systemImage: "character.bubble",
-                confirmed: viewModel.confirmedTranslation,
-                live: viewModel.liveTranslation,
-                isEmpty: viewModel.fullTranslation.isEmpty && viewModel.translationPrepareError == nil,
-                emptyTitle: viewModel.translationEmptyTitle,
-                emptyMessage: viewModel.translationEmptyMessage,
-                scrollID: "translation",
+                title: viewModel.isListeningUp ? "Them" : "You",
+                systemImage: viewModel.isListeningUp ? "waveform" : "character.bubble",
+                confirmed: viewModel.isListeningUp ? viewModel.confirmedText : viewModel.confirmedTranslation,
+                live: viewModel.isListeningUp ? viewModel.liveText : viewModel.liveTranslation,
+                isEmpty: viewModel.isListeningUp
+                    ? viewModel.fullTranscript.isEmpty
+                    : viewModel.fullTranslation.isEmpty && viewModel.translationPrepareError == nil,
+                emptyTitle: viewModel.isListeningUp ? "Real-time transcription" : viewModel.translationEmptyTitle,
+                emptyMessage: viewModel.isListeningUp
+                    ? "Tap the microphone to start. Speech stays on your iPhone — nothing is sent to the cloud."
+                    : viewModel.translationEmptyMessage,
+                scrollID: "bottom-pane",
                 textSizeStep: textSizeStep,
-                playedEndIndex: viewModel.ttsPlayedEndIndex,
-                speakingRange: viewModel.ttsSpeakingRange,
-                overlayMessage: viewModel.translationPrepareError,
-                overlayActionTitle: viewModel.translationPrepareError == nil ? nil : "Try Again",
-                overlayAction: viewModel.translationPrepareError == nil ? nil : { viewModel.retryLanguageDownload() }
+                playedEndIndex: viewModel.isListeningUp ? 0 : viewModel.ttsPlayedEndIndex,
+                speakingRange: viewModel.isListeningUp ? nil : viewModel.ttsSpeakingRange,
+                overlayMessage: viewModel.isListeningUp ? nil : viewModel.translationPrepareError,
+                overlayActionTitle: !viewModel.isListeningUp && viewModel.translationPrepareError != nil ? "Try Again" : nil,
+                overlayAction: !viewModel.isListeningUp && viewModel.translationPrepareError != nil
+                    ? { viewModel.retryLanguageDownload() }
+                    : nil
             ) {
                 TargetLanguagePicker(viewModel: viewModel)
             }
@@ -180,30 +193,29 @@ struct ContentView: View {
         .padding(.top, -6)
     }
 
-    private var bottomPanel: some View {
+    private var centerControlStrip: some View {
         VStack(spacing: 0) {
+            Divider()
             statusBanner
             controls
+                .padding(.vertical, 6)
+            Divider()
         }
-        .frame(height: 68, alignment: .bottom)
         .background(Color(.systemBackground))
     }
 
     private var controls: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                Button {
-                    viewModel.clear()
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.body)
-                        .frame(width: 40, height: 40)
-                }
-                .disabled(viewModel.fullTranscript.isEmpty || viewModel.needsModelSetup || viewModel.isLoading)
+            Button {
+                viewModel.clear()
+            } label: {
+                Image(systemName: "trash")
+                    .font(.body)
+                    .frame(width: 40, height: 40)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.trailing, 32)
+            .disabled(viewModel.fullTranscript.isEmpty || viewModel.needsModelSetup || viewModel.isLoading)
+
+            Spacer(minLength: 0)
 
             RecordingMicButton(
                 audioService: viewModel.service,
@@ -214,45 +226,51 @@ struct ContentView: View {
             )
             .accessibilityLabel(viewModel.isRecording ? "Stop transcription" : "Start transcription")
 
-            HStack(spacing: 16) {
-                Button {
-                    let text = viewModel.fullTranslation.isEmpty ? viewModel.fullTranscript : viewModel.fullTranslation
-                    UIPasteboard.general.string = text
-                } label: {
-                    Image(systemName: "doc.on.doc")
-                        .font(.body)
-                        .frame(width: 40, height: 40)
-                }
-                .disabled(
-                    (viewModel.fullTranscript.isEmpty && viewModel.fullTranslation.isEmpty)
-                        || viewModel.needsModelSetup
-                        || viewModel.isLoading
-                )
-                .padding(.leading, 32)
-
-                Spacer(minLength: 0)
-
-                Button {
-                    viewModel.toggleTranslationTTS()
-                } label: {
-                    Image(systemName: viewModel.isTranslationTTSEnabled ? "speaker.wave.2.fill" : "speaker.wave.2")
-                        .font(.body)
-                        .foregroundStyle(viewModel.isTranslationTTSEnabled ? Color.accentColor : Color.primary)
-                        .frame(width: 40, height: 40)
-                }
-                .disabled(
-                    (!viewModel.isTranslationTTSEnabled
-                        && viewModel.confirmedTranslation.isEmpty
-                        && !AudioRouteHelper.isHeadphonesConnected)
-                    || viewModel.needsModelSetup
-                    || viewModel.isLoading
-                )
-                .accessibilityLabel(
-                    viewModel.isTranslationTTSEnabled ? "Stop reading translations" : "Read translations aloud"
-                )
+            Button {
+                viewModel.toggleConversationDirection()
+            } label: {
+                Image(systemName: viewModel.isListeningUp ? "arrow.up" : "arrow.down")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 36, height: 36)
+                    .background(.white, in: Circle())
+                    .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.trailing, 8)
+            .accessibilityLabel(
+                viewModel.isListeningUp ? "Listen to bottom language" : "Listen to top language"
+            )
+
+            Spacer(minLength: 0)
+
+            Button {
+                UIPasteboard.general.string = viewModel.fullTranslation
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .font(.body)
+                    .frame(width: 40, height: 40)
+            }
+            .disabled(
+                viewModel.fullTranslation.isEmpty || viewModel.needsModelSetup || viewModel.isLoading
+            )
+
+            Button {
+                viewModel.toggleTranslationTTS()
+            } label: {
+                Image(systemName: viewModel.isTranslationTTSEnabled ? "speaker.wave.2.fill" : "speaker.wave.2")
+                    .font(.body)
+                    .foregroundStyle(viewModel.isTranslationTTSEnabled ? Color.accentColor : Color.primary)
+                    .frame(width: 40, height: 40)
+            }
+            .disabled(
+                (!viewModel.isTranslationTTSEnabled
+                    && viewModel.confirmedTranslation.isEmpty
+                    && !AudioRouteHelper.isHeadphonesConnected)
+                || viewModel.needsModelSetup
+                || viewModel.isLoading
+            )
+            .accessibilityLabel(
+                viewModel.isTranslationTTSEnabled ? "Stop reading translations" : "Read translations aloud"
+            )
         }
         .padding(.horizontal, 20)
     }
@@ -272,20 +290,24 @@ private struct TargetLanguagePicker: View {
                 Button {
                     viewModel.selectTargetLanguage(language)
                 } label: {
-                    Text(viewModel.languageRowTitle(for: language))
+                    LanguageMenuRow(
+                        title: viewModel.languageRowTitle(for: language),
+                        isSelected: language == viewModel.targetLanguage
+                    )
                 }
             }
         } label: {
             HStack(spacing: 5) {
                 Text(viewModel.targetPickerLabel)
-                if let progress = viewModel.languageDownloadProgress(forSource: false) {
-                    LanguageDownloadProgressRing(progress: progress)
+                if viewModel.showsLanguageDownloadIndicator(forSource: false) {
+                    LanguageDownloadProgressRing()
                 }
             }
             .font(.subheadline)
             .foregroundStyle(.primary)
         }
         .menuOrder(.fixed)
+        .menuActionDismissBehavior(.automatic)
     }
 }
 
@@ -294,30 +316,54 @@ private struct SourceLanguagePicker: View {
 
     var body: some View {
         Menu {
-            Button {
-                viewModel.selectSourceLanguage(nil)
-            } label: {
-                Text("Auto-detect")
+            if !viewModel.isListeningUp {
+                Button {
+                    viewModel.selectSourceLanguage(nil)
+                } label: {
+                    LanguageMenuRow(
+                        title: "Auto-detect",
+                        isSelected: !viewModel.isSourceLanguageManual
+                    )
+                }
             }
 
             ForEach(TargetLanguage.allCases) { language in
                 Button {
                     viewModel.selectSourceLanguage(language)
                 } label: {
-                    Text(viewModel.sourceRowTitle(for: language))
+                    LanguageMenuRow(
+                        title: viewModel.sourceRowTitle(for: language),
+                        isSelected: viewModel.isSourceLanguageManual && viewModel.sourceLanguage == language
+                    )
                 }
             }
         } label: {
             HStack(spacing: 5) {
                 Text(viewModel.sourcePickerLabel)
-                if let progress = viewModel.languageDownloadProgress(forSource: true) {
-                    LanguageDownloadProgressRing(progress: progress)
+                if viewModel.showsLanguageDownloadIndicator(forSource: true) {
+                    LanguageDownloadProgressRing()
                 }
             }
             .font(.subheadline)
             .foregroundStyle(.primary)
         }
         .menuOrder(.fixed)
+        .menuActionDismissBehavior(.automatic)
+    }
+}
+
+private struct LanguageMenuRow: View {
+    let title: String
+    let isSelected: Bool
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            if isSelected {
+                Image(systemName: "checkmark")
+            }
+        }
     }
 }
 
@@ -441,8 +487,10 @@ struct TranscriptTextView: View {
                 result += AttributedString(" ")
             }
             var livePart = AttributedString(live)
-            livePart.foregroundColor = .secondary
-            livePart.inlinePresentationIntent = .emphasized
+            var liveAttributes = AttributeContainer()
+            liveAttributes.foregroundColor = .secondary
+            liveAttributes.inlinePresentationIntent = .emphasized
+            livePart.mergeAttributes(liveAttributes)
             result += livePart
         }
         return result
@@ -474,15 +522,17 @@ struct TranscriptTextView: View {
 
             let range = NSRange(location: start, length: end - start)
             var part = AttributedString(nsConfirmed.substring(with: range))
-            part.foregroundColor = .primary
+            var attributes = AttributeContainer()
+            attributes.foregroundColor = .primary
 
             let isPlayed = start < playedEnd
             let isSpeaking = speakStart >= 0 && start >= speakStart && end <= speakEnd
             if isSpeaking {
-                part.backgroundColor = Color.accentColor.opacity(0.45)
+                attributes.backgroundColor = Color.accentColor.opacity(0.45)
             } else if isPlayed {
-                part.backgroundColor = Color.accentColor.opacity(0.22)
+                attributes.backgroundColor = Color.accentColor.opacity(0.22)
             }
+            part.mergeAttributes(attributes)
             result += part
         }
         return result
@@ -491,4 +541,26 @@ struct TranscriptTextView: View {
 
 #Preview {
     ContentView()
+}
+
+/// Keeps `.translationTask` attached to a stable zero-size view so the session
+/// is not tied to swapping main content (model setup / loading / transcript).
+private struct TranslationTaskHost: View {
+    let configuration: TranslationSession.Configuration?
+    let onSession: (TranslationSession) async -> Void
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+            .translationTask(configuration) { session in
+                let configLabel = configuration == nil ? "nil" : "set"
+                TranslationDebug.log("translationTask session callback fired config=\(configLabel)")
+                await onSession(session)
+                TranslationDebug.log("translationTask session callback finished")
+            }
+            .onChange(of: configuration != nil) { _, hasConfig in
+                TranslationDebug.log("translationTask config presence changed hasConfig=\(hasConfig)")
+            }
+    }
 }

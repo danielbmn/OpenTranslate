@@ -30,13 +30,14 @@ enum WhisperModelLoader {
     }
 
     /// Runs a load phase while advancing progress from compile-cache growth and conservative time creep.
+    @MainActor
     static func runPhase(
         modelFolder: URL,
         progressRange: ClosedRange<Double>,
         status: String,
         trackCompileCache: Bool = false,
         reportProgress: @escaping @MainActor (Double, String) -> Void,
-        operation: () async throws -> Void
+        operation: @escaping @MainActor () async throws -> Void
     ) async throws {
         let totalBytes = totalByteCount(in: modelFolder)
         let span = progressRange.upperBound - progressRange.lowerBound
@@ -50,9 +51,15 @@ enum WhisperModelLoader {
 
         let creepTask = Task { @MainActor in
             let start = Date()
+            var lastReclaim = start
             while !Task.isCancelled {
                 let elapsed = Date().timeIntervalSince(start)
                 let timeFraction = (1 - exp(-elapsed / timeConstant)) * 0.88
+
+                if trackCompileCache, Date().timeIntervalSince(lastReclaim) >= 5 {
+                    ModelCacheCleaner.reclaimTransientCompileArtifacts()
+                    lastReclaim = Date()
+                }
 
                 var fraction = timeFraction
                 if trackCompileCache {
@@ -70,7 +77,7 @@ enum WhisperModelLoader {
 
         try await operation()
         creepTask.cancel()
-        await reportProgress(progressRange.upperBound, status)
+        reportProgress(progressRange.upperBound, status)
     }
 
     private static func directoryByteCount(at url: URL) -> Int64 {
