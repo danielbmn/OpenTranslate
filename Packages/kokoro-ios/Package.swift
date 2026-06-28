@@ -16,7 +16,7 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.29.1"),
+    .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.30.3"),
     .package(path: "../eSpeakNGSwift"),
     .package(path: "../MisakiSwift"),
     .package(url: "https://github.com/mlalma/MLXUtilsLibrary.git", from: "0.0.6")
@@ -27,6 +27,7 @@ let package = Package(
       dependencies: [
         .product(name: "MLX", package: "mlx-swift"),
         .product(name: "MLXNN", package: "mlx-swift"),
+        .product(name: "MLXFast", package: "mlx-swift"),
         .product(name: "MLXRandom", package: "mlx-swift"),
         .product(name: "MLXFFT", package: "mlx-swift"),
         .product(name: "eSpeakNGLib", package: "eSpeakNGSwift"),

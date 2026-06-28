@@ -35,6 +35,7 @@ final class TranscriptionViewModel: ObservableObject {
     private var ttsNewTextOnlyMode = false
     private var ttsQueuedEndIndex = 0
     private var memoryWarningObserver: NSObjectProtocol?
+    private var whisperHeavyLoadPrepared = false
     private var cancellables = Set<AnyCancellable>()
     private var translationDebounceTask: Task<Void, Never>?
     private var prepareStartTask: Task<Void, Never>?
@@ -190,7 +191,7 @@ final class TranscriptionViewModel: ObservableObject {
             await self?.prepareMemoryForWhisperCompile()
         }
         service.onMemoryPressureDuringLoad = { [weak self] in
-            await self?.prepareMemoryForWhisperCompile()
+            await self?.softReclaimDuringWhisperCompile()
         }
     }
 
@@ -293,6 +294,8 @@ final class TranscriptionViewModel: ObservableObject {
     }
 
     private func prepareMemoryForWhisperCompile() async {
+        guard !whisperHeavyLoadPrepared else { return }
+        whisperHeavyLoadPrepared = true
         translationDebounceTask?.cancel()
         translationSpeechRouter.stopMLXAndUnload()
         MLXMemoryGate.apply(whisperActive: true)
@@ -301,22 +304,31 @@ final class TranscriptionViewModel: ObservableObject {
         NeuralVoiceLog.warn("prepareMemoryForWhisperCompile — freed Kokoro for Whisper (keeping translation session)")
     }
 
+    /// Memory warnings during Core ML compile — unload Kokoro if needed but never tear down translation.
+    private func softReclaimDuringWhisperCompile() async {
+        guard service.isBusy else { return }
+        if translationSpeechRouter.neuralVoiceIsLoaded {
+            translationSpeechRouter.handleMemoryWarning(allowUnload: !translationSpeechRouter.isSpeaking)
+        }
+        MLXMemoryGate.softMemoryPressure()
+        ModelCacheCleaner.reclaimTransientCompileArtifacts()
+        NeuralVoiceLog.warn("softReclaimDuringWhisperCompile — kept translation session during Whisper compile")
+    }
+
     private func handleMemoryWarning() {
         guard !kokoroTestHarness.isRunning else { return }
         MLXMemoryGate.softMemoryPressure()
         ModelCacheCleaner.reclaimTransientCompileArtifacts()
 
         let whisperCompiling = service.isBusy
-        if whisperCompiling || translationSpeechRouter.neuralVoiceIsLoaded {
-            translationSpeechRouter.handleMemoryWarning(
-                allowUnload: !translationSpeechRouter.isSpeaking
-            )
-            if whisperCompiling {
-                releaseAttachedTranslationSession()
-                translationPassEpoch += 1
-                NeuralVoiceLog.warn("handleMemoryWarning — reclaimed memory during Whisper compile/load")
-                return
+        if whisperCompiling {
+            if translationSpeechRouter.neuralVoiceIsLoaded {
+                translationSpeechRouter.handleMemoryWarning(
+                    allowUnload: !translationSpeechRouter.isSpeaking
+                )
             }
+            NeuralVoiceLog.warn("handleMemoryWarning — reclaimed memory during Whisper compile/load (translation session kept)")
+            return
         }
 
         let retainNeural = isTranslationTTSEnabled && ttsEngineChoice == .neural
@@ -539,6 +551,10 @@ final class TranscriptionViewModel: ObservableObject {
 
     private func handleWhisperServiceUpdate() {
         objectWillChange.send()
+
+        if !service.isBusy {
+            whisperHeavyLoadPrepared = false
+        }
 
         let ready = service.isReady
         if ready, !isRecording {

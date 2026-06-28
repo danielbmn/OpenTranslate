@@ -598,7 +598,6 @@ final class WhisperTranscriptionService: ObservableObject {
     }
 
     private func handleMemoryWarning() {
-        GPU.clearCache()
         ModelCacheCleaner.reclaimTransientCompileArtifacts()
         if loadTask != nil || isBusy {
             print("[Whisper] handleMemoryWarning — soft reclaim during compile/load")
@@ -607,6 +606,7 @@ final class WhisperTranscriptionService: ObservableObject {
             }
             return
         }
+        GPU.clearCache()
     }
 
     private static func validateStorage(for model: WhisperModelChoice) throws {

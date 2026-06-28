@@ -117,6 +117,7 @@ final class MLXKokoroSpeechService: ObservableObject, TranslationSpeechSynthesiz
 
     func unloadModel() {
         stop()
+        guard kokoroEngine != nil || voiceEmbedding != nil else { return }
         kokoroEngine = nil
         voiceEmbedding = nil
         configuredLanguage = nil

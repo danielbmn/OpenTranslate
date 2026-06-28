@@ -195,7 +195,7 @@ enum KokoroEnvironmentCheck {
     static let packageVersions: [String: String] = [
         "kokoro-ios": "1.0.10",
         "MisakiSwift": "1.0.5",
-        "mlx-swift": "0.29.1",
+        "mlx-swift": "0.30.3",
         "MLXUtilsLibrary": "0.0.6",
     ]
 }
